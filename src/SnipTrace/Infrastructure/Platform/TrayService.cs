@@ -22,6 +22,7 @@ public sealed class TrayService : IDisposable
 
     private readonly NotifyIcon _notifyIcon;
     private readonly Dictionary<string, Icon> _icons = new();
+    private readonly List<(ToolStripMenuItem Item, string Key)> _localizedItems = new();
     private readonly ToolStripMenuItem? _statusItem;
 
     private string _mode = TrayIconModes.Auto;
@@ -30,19 +31,21 @@ public sealed class TrayService : IDisposable
     public TrayService()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add(CreateItem(L.T("区域截图"), () => ScreenshotRequested?.Invoke()));
-        menu.Items.Add(CreateItem(L.T("全屏截图（当前显示器）"), () => FullScreenRequested?.Invoke()));
-        menu.Items.Add(CreateItem(L.T("全屏截图（所有显示器）"), () => AllScreensRequested?.Invoke()));
-        menu.Items.Add(CreateItem(L.T("GIF 录制"), () => GifRequested?.Invoke()));
-        menu.Items.Add(CreateItem(L.T("屏幕录制"), () => VideoRequested?.Invoke()));
+        menu.Items.Add(CreateItem("区域截图", () => ScreenshotRequested?.Invoke()));
+        menu.Items.Add(CreateItem("全屏截图（当前显示器）", () => FullScreenRequested?.Invoke()));
+        menu.Items.Add(CreateItem("全屏截图（所有显示器）", () => AllScreensRequested?.Invoke()));
+        menu.Items.Add(CreateItem("GIF 录制", () => GifRequested?.Invoke()));
+        menu.Items.Add(CreateItem("屏幕录制", () => VideoRequested?.Invoke()));
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(CreateItem(L.T("主窗口"), () => OpenRequested?.Invoke()));
-        menu.Items.Add(CreateItem(L.T("设置"), () => SettingsRequested?.Invoke()));
+        menu.Items.Add(CreateItem("主窗口", () => OpenRequested?.Invoke()));
+        menu.Items.Add(CreateItem("设置", () => SettingsRequested?.Invoke()));
         menu.Items.Add(new ToolStripSeparator());
         _statusItem = new ToolStripMenuItem(L.T("就绪")) { Enabled = false };
         menu.Items.Add(_statusItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(CreateItem(L.T("退出"), () => ExitRequested?.Invoke()));
+        menu.Items.Add(CreateItem("退出", () => ExitRequested?.Invoke()));
+
+        LanguageManager.Changed += OnLanguageChanged;
 
         _notifyIcon = new NotifyIcon
         {
@@ -168,11 +171,19 @@ public sealed class TrayService : IDisposable
 
     private static string Truncate(string text) => text.Length <= 63 ? text : text[..63];
 
-    private static ToolStripMenuItem CreateItem(string text, Action action)
+    private ToolStripMenuItem CreateItem(string key, Action action)
     {
-        var item = new ToolStripMenuItem(text);
+        var item = new ToolStripMenuItem(L.T(key));
         item.Click += (_, _) => action();
+        _localizedItems.Add((item, key));
         return item;
+    }
+
+    private void OnLanguageChanged()
+    {
+        foreach (var (item, key) in _localizedItems) item.Text = L.T(key);
+        if (_statusItem is not null) _statusItem.Text = _recording ? L.T("正在录制") : L.T("就绪");
+        _notifyIcon.Text = Truncate(_recording ? L.T("SnipTrace · 正在录制") : "SnipTrace");
     }
 
     /// <summary>托盘图标与 exe / 窗口图标保持同一图形：圆角方块 + 取景框 + 圆点，方块与线条配色可变。</summary>
@@ -230,6 +241,7 @@ public sealed class TrayService : IDisposable
     public void Dispose()
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        LanguageManager.Changed -= OnLanguageChanged;
 
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();

@@ -60,6 +60,9 @@ public sealed class AppServices
         Settings.ScreenshotDirectory = screenshotDirectory;
         Settings.VideoDirectory = videoDirectory;
 
+        // 托盘等服务在构造时就读取文案，必须先切换到用户语言再创建。
+        LanguageManager.Apply(Settings.Language);
+
         Recent = new RecentStore(Paths);
         Recent.Load();
 

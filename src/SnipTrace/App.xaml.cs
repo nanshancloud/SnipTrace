@@ -74,7 +74,6 @@ public partial class App : Application
 
         _services = new AppServices();
         ThemeManager.Apply(_services.Settings.Theme);
-        LanguageManager.Apply(_services.Settings.Language);
 
         // 直接打开标注编辑器（排查/验收用）：--edit <图片路径>
         string? editPath = ReadArgument(e.Args, "--edit");

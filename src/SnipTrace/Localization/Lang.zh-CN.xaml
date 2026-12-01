@@ -386,4 +386,5 @@
   <sys:String x:Key="鼠标高亮（演示模式）">鼠标高亮（演示模式）</sys:String>
   <sys:String x:Key="语言">语言</sys:String>
   <sys:String x:Key="版本">版本</sys:String>
+  <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · 正在录制</sys:String>
 </ResourceDictionary>

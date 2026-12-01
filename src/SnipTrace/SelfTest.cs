@@ -208,6 +208,7 @@ internal static class SelfTest
         CheckAboutPage(ShotRoot, Check);
         CheckUpdateService(Check);
         CheckTrayOptions(Check);
+        CheckTrayLocalization(Check);
         CheckEditorInteractions(Check);
         CheckEditorPanelSync(Check);
         CheckEditorUndoRedo(Check);
@@ -1047,6 +1048,50 @@ internal static class SelfTest
         catch (Exception ex)
         {
             check("托盘图标与提示选项", false, ex.Message);
+        }
+    }
+
+    /// <summary>托盘菜单文案必须跟随语言切换，而不是停留在构造时的默认语言。</summary>
+    private static void CheckTrayLocalization(Action<string, bool, string?> check)
+    {
+        try
+        {
+            LanguageManager.Apply(LanguageModes.English);
+            using var tray = new TrayService();
+            var field = typeof(TrayService).GetField("_localizedItems",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var items = field?.GetValue(tray) as System.Collections.IEnumerable;
+
+            static string? FindText(object? items)
+            {
+                if (items is not System.Collections.IEnumerable list) return null;
+                foreach (var entry in list)
+                {
+                    var type = entry.GetType();
+                    string? key = type.GetField("Item2")?.GetValue(entry) as string;
+                    if (key == "区域截图")
+                        return type.GetField("Item1")?.GetValue(entry) as System.Windows.Forms.ToolStripMenuItem is { } item
+                            ? item.Text
+                            : null;
+                }
+                return null;
+            }
+
+            string? english = FindText(items);
+            LanguageManager.Apply(LanguageModes.SimplifiedChinese);
+            string? chinese = FindText(items);
+
+            check("托盘菜单语言切换",
+                english == "Region capture" && chinese == "区域截图",
+                $"en={english} zh={chinese}");
+        }
+        catch (Exception ex)
+        {
+            check("托盘菜单语言切换", false, ex.Message);
+        }
+        finally
+        {
+            LanguageManager.Apply(LanguageModes.SimplifiedChinese);
         }
     }
 
