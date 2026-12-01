@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using SnipTrace.App.Infrastructure.Interop;
 using SnipTrace.Domain;
 
 namespace SnipTrace.App.Presentation.Controls;
@@ -113,13 +114,27 @@ public sealed class HotkeyInput : Border
             return;
         }
 
-        // 只按修饰键不算一次录入。
-        if (key == Key.None || IsModifierKey(key) || key is Key.ImeProcessed or Key.DeadCharProcessed) return;
+        int virtualKey;
+        string keyName;
+        bool imeCtrlSpace = key == Key.ImeProcessed && IsCtrlSpace();
+        if (imeCtrlSpace)
+        {
+            // 中文输入法下 Ctrl+Space 会被处理成 ImeProcessed，按物理空格键放行录入。
+            virtualKey = NativeMethods.VK_SPACE;
+            keyName = "Space";
+        }
+        else
+        {
+            // 只按修饰键不算一次录入。
+            if (key == Key.None || IsModifierKey(key) || key is Key.ImeProcessed or Key.DeadCharProcessed) return;
 
-        int virtualKey = KeyInterop.VirtualKeyFromKey(key);
-        if (!HotkeyGesture.TryGetKeyName(virtualKey, out string keyName)) return;
+            virtualKey = KeyInterop.VirtualKeyFromKey(key);
+            if (!HotkeyGesture.TryGetKeyName(virtualKey, out keyName)) return;
+        }
 
-        var gesture = new HotkeyGesture(ToHotkeyModifiers(Keyboard.Modifiers), virtualKey, keyName);
+        var modifiers = ToHotkeyModifiers(Keyboard.Modifiers);
+        if (imeCtrlSpace) modifiers |= HotkeyModifiers.Control;
+        var gesture = new HotkeyGesture(modifiers, virtualKey, keyName);
         e.Handled = true;
         Commit(gesture.ToDisplayString());
     }
@@ -192,6 +207,10 @@ public sealed class HotkeyInput : Border
         cap.Child = text;
         return cap;
     }
+
+    private static bool IsCtrlSpace()
+        => (NativeMethods.GetAsyncKeyState(NativeMethods.VK_CONTROL) & 0x8000) != 0
+           && (NativeMethods.GetAsyncKeyState(NativeMethods.VK_SPACE) & 0x8000) != 0;
 
     private static bool IsModifierKey(Key key) => key
         is Key.LeftCtrl or Key.RightCtrl
