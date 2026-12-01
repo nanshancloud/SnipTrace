@@ -89,6 +89,9 @@ public sealed class AnnotationCanvas : FrameworkElement
     /// <summary>新建箭头使用的端头形式（单向 / 双向 / 无头）。</summary>
     public ArrowHead ArrowHead { get; set; } = ArrowHead.End;
 
+    /// <summary>新建箭头样式：填充（默认）或空心描边。</summary>
+    public ArrowStyle ArrowStyle { get; set; } = ArrowStyle.Filled;
+
     /// <summary>新建箭头是否按正交方向吸附（直角折线）。</summary>
     public bool ArrowElbow { get; set; }
 
@@ -857,6 +860,7 @@ public sealed class AnnotationCanvas : FrameworkElement
         var arrow = new ShapeAnnotation(AnnotationKind.Arrow, new[] { image, image }, CurrentStyle)
         {
             ArrowHead = ArrowHead,
+            ArrowStyle = ArrowStyle,
             Elbow = ArrowElbow
         };
 

@@ -15,6 +15,7 @@
 
 | 日期 | 环境 | 窗口尺寸（DIP） | 场景 | 结果 |
 |---|---|---|---|---|
+| 2026-12-01 | — | — | `pwsh -File tools/package.ps1` | 1.0.6：单测 187 项通过；自检 74 项 PASS、0 FAIL（含「箭头填充与空心可区分」「箭头尾部窄头部宽」）；两个 zip 解压后 `--selftest` 各 74 项 PASS、0 FAIL；exe `FileVersion` 1.0.6.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.6，文件数 5 / 482 |
 | 2026-12-01 | — | — | `pwsh -File tools/package.ps1` | 1.0.5：单测 180 项通过；自检 72 项 PASS、0 FAIL；两个 zip 解压后 `--selftest` 各 72 项 PASS、0 FAIL；exe `FileVersion` 1.0.5.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.5，文件数 5 / 482 |
 | 2026-12-01 | — | — | `pwsh -File tools/package.ps1` | 1.0.4：单测 180 项通过；自检 72 项 PASS、0 FAIL（含「托盘菜单语言切换」回归项）；两个 zip 解压后 `--selftest` 各 72 项 PASS、0 FAIL；exe `FileVersion` 1.0.4.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.4，文件数 5 / 482 |
 | 2026-11-24 | — | — | `pwsh -File tools/package.ps1` | 1.0.3：单测 180 项通过；两个 zip 解压后 `--selftest` 各 71 项 PASS、0 FAIL；exe `FileVersion` 1.0.3.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.3，含语言选择页（8 选项）与八语言协议，文件数 5 / 482；README 510 字符 |

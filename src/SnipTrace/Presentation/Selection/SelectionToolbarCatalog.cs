@@ -37,6 +37,7 @@ public static class SelectionToolbarCatalog
         (SelectionToolbarItems.Shape, SelectionToolbarItems.VariantLine) => L.T("直线"),
         (SelectionToolbarItems.Shape, _) => L.T("矩形"),
         (SelectionToolbarItems.Arrow, SelectionToolbarItems.VariantLine) => L.T("直线"),
+        (SelectionToolbarItems.Arrow, SelectionToolbarItems.VariantArrowHollow) => L.T("空心箭头"),
         _ => L.T("箭头")
     };
 

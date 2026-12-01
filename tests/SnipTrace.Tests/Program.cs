@@ -486,6 +486,16 @@ internal static class Program
 
         Check("退化线段不画端头", ArrowGeometry.HeadTriangle(new PointD(5, 5), new PointD(5, 5), 3).Count == 0);
         Check("超短线段不画端头", ArrowGeometry.HeadTriangle(new PointD(0, 0), new PointD(0.2, 0), 3).Count == 0);
+
+        var tapered = ArrowGeometry.TaperedArrow(new PointD(0, 0), new PointD(100, 0), 6);
+        Check("锥形箭头五个顶点", tapered.Count == 5, tapered.Count.ToString());
+        Check("锥形箭头尖点在末端", Math.Abs(tapered[2].X - 100) < 0.001 && Math.Abs(tapered[2].Y) < 0.001);
+        double tailHalf = Math.Abs(tapered[0].Y);
+        double headHalf = Math.Abs(tapered[1].Y);
+        Check("锥形箭头尾部窄头部宽", tailHalf < headHalf, $"{tailHalf:0.##}/{headHalf:0.##}");
+        Check("锥形箭头左右对称",
+            Math.Abs(tapered[0].Y + tapered[4].Y) < 0.001 && Math.Abs(tapered[1].Y + tapered[3].Y) < 0.001);
+        Check("退化线段不画锥形箭头", ArrowGeometry.TaperedArrow(new PointD(5, 5), new PointD(5, 5), 3).Count == 0);
     }
 
     /// <summary>多段箭头模型：首末点、段数与端头所在段。</summary>
@@ -515,6 +525,10 @@ internal static class Program
 
         var single = new ShapeAnnotation(AnnotationKind.Pen, new[] { new PointD(3, 3) });
         Check("单点没有端头线段", single.SegmentCount == 0 && single.HeadSegment(true) is null);
+
+        Check("箭头默认填充样式", straight.ArrowStyle == ArrowStyle.Filled, straight.ArrowStyle.ToString());
+        straight.ArrowStyle = ArrowStyle.Hollow;
+        Check("箭头克隆保留样式", ((ShapeAnnotation)straight.Clone()).ArrowStyle == ArrowStyle.Hollow);
     }
 
     /// <summary>改序号样式 + 「改样式后重新计数」开关：同一步撤销、开关关闭不重排、空改动不写历史。</summary>
@@ -648,8 +662,8 @@ internal static class Program
             && Index(migratedToolbar, SelectionToolbarItems.LegacyRectangle) < 0
             && Index(migratedToolbar, SelectionToolbarItems.LegacyEllipse) < 0,
             string.Join(",", migratedToolbar.Select(i => i.Id).Take(6)));
-        Check("箭头子选项默认为箭头",
-            migratedToolbar[Index(migratedToolbar, SelectionToolbarItems.Arrow)].Variant == SelectionToolbarItems.VariantArrow);
+        Check("箭头子选项默认为填充箭头",
+            migratedToolbar[Index(migratedToolbar, SelectionToolbarItems.Arrow)].Variant == SelectionToolbarItems.VariantArrowFilled);
 
         // 回退 / 前进：默认就这么排（录屏之后、取消之前），旧配置升级后也会被插回这里。
         Check("工具条含回退与前进", Index(defaults, SelectionToolbarItems.Undo) >= 0 && Index(defaults, SelectionToolbarItems.Redo) >= 0);

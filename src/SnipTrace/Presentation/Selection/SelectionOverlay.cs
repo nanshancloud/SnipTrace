@@ -91,7 +91,7 @@ public sealed class SelectionOverlay : IDisposable
     private double _strokeWidth = 3;
     private bool _annotating;
     private string _shapeVariant = SelectionToolbarItems.VariantRectangle;
-    private string _arrowVariant = SelectionToolbarItems.VariantArrow;
+    private string _arrowVariant = SelectionToolbarItems.VariantArrowFilled;
     private double _mosaicWidth = 12;
     private BadgeShape _badgeShape = BadgeShape.Circle;
     private BadgeFillMode _badgeFillMode = BadgeFillMode.Fill;
@@ -575,7 +575,14 @@ public sealed class SelectionOverlay : IDisposable
             ? CurrentAnnotateStyle().WithWidth(_mosaicWidth)
             : CurrentAnnotateStyle();
 
-        _pendingShape = new ShapeAnnotation(kind, new[] { point, point }, style) { ArrowHead = arrowHead };
+        ArrowStyle arrowStyle = _arrowVariant == SelectionToolbarItems.VariantArrowHollow
+            ? ArrowStyle.Hollow
+            : ArrowStyle.Filled;
+        _pendingShape = new ShapeAnnotation(kind, new[] { point, point }, style)
+        {
+            ArrowHead = arrowHead,
+            ArrowStyle = arrowStyle
+        };
         _annotating = true;
         _overlayAnnotations!.Add(_pendingShape);
         RefreshAnnotations();

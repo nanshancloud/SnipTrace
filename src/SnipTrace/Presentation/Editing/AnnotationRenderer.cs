@@ -308,6 +308,18 @@ public static class AnnotationRenderer
         var points = shape.Points;
         if (points.Count < 2) return;
 
+        var (startHead, endHead) = ArrowGeometry.Ends(shape.ArrowHead);
+
+        // 单端头两点箭头：整条线身就是锥形多边形，尾部窄、头部宽。
+        if (points.Count == 2 && endHead != startHead)
+        {
+            var tail = endHead ? points[0] : points[1];
+            var tip = endHead ? points[1] : points[0];
+            DrawTaperedArrow(dc, tail, tip, shape.Style.Width, shape.ArrowStyle, pen, brush);
+            return;
+        }
+
+        // 直线与多段折线：先画线身，再在首尾段补锥形端头。
         if (points.Count == 2)
         {
             dc.DrawLine(pen, ToPoint(points[0]), ToPoint(points[1]));
@@ -325,35 +337,34 @@ public static class AnnotationRenderer
             dc.DrawGeometry(null, pen, geometry);
         }
 
-        var (startHead, endHead) = ArrowGeometry.Ends(shape.ArrowHead);
-
         if (endHead && shape.HeadSegment(true) is { } endSegment)
         {
-            DrawArrowHead(dc, endSegment.From, endSegment.Tip, shape.Style.Width, brush);
+            DrawTaperedArrow(dc, endSegment.From, endSegment.Tip, shape.Style.Width, shape.ArrowStyle, pen, brush);
         }
 
         if (startHead && shape.HeadSegment(false) is { } startSegment)
         {
-            DrawArrowHead(dc, startSegment.From, startSegment.Tip, shape.Style.Width, brush);
+            DrawTaperedArrow(dc, startSegment.From, startSegment.Tip, shape.Style.Width, shape.ArrowStyle, pen, brush);
         }
     }
 
-    /// <summary>端头三角形由 <see cref="ArrowGeometry"/> 统一计算，这里只负责描到画布上。</summary>
-    private static void DrawArrowHead(DrawingContext dc, PointD from, PointD tip, double strokeWidth, Brush brush)
+    /// <summary>锥形箭头由 <see cref="ArrowGeometry.TaperedArrow"/> 统一计算，填充或空心描边。</summary>
+    private static void DrawTaperedArrow(DrawingContext dc, PointD from, PointD tip, double strokeWidth,
+        ArrowStyle style, Pen pen, Brush brush)
     {
-        var triangle = ArrowGeometry.HeadTriangle(from, tip, strokeWidth);
-        if (triangle.Count < 3) return;
+        var vertices = ArrowGeometry.TaperedArrow(from, tip, strokeWidth);
+        if (vertices.Count < 5) return;
 
-        var head = new StreamGeometry();
-        using (var ctx = head.Open())
+        var geometry = new StreamGeometry();
+        using (var ctx = geometry.Open())
         {
-            ctx.BeginFigure(ToPoint(triangle[0]), true, true);
-            ctx.LineTo(ToPoint(triangle[1]), true, true);
-            ctx.LineTo(ToPoint(triangle[2]), true, true);
+            ctx.BeginFigure(ToPoint(vertices[0]), true, true);
+            for (int i = 1; i < vertices.Count; i++) ctx.LineTo(ToPoint(vertices[i]), true, true);
         }
 
-        head.Freeze();
-        dc.DrawGeometry(brush, null, head);
+        geometry.Freeze();
+        if (style == ArrowStyle.Hollow) dc.DrawGeometry(null, pen, geometry);
+        else dc.DrawGeometry(brush, null, geometry);
     }
 
     private static Point ToPoint(PointD point) => new(point.X, point.Y);

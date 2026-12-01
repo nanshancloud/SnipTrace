@@ -106,6 +106,9 @@
                         <TextBlock Text="{DynamicResource 箭头模式}" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,8" />
                         <WrapPanel x:Name="ArrowModePanel" />
 
+                        <TextBlock Text="{DynamicResource 箭头样式}" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,8" />
+                        <WrapPanel x:Name="ArrowStylePanel" />
+
                         <TextBlock Text="{DynamicResource 字号}" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,8" />
                         <WrapPanel x:Name="FontSizePanel" />
 

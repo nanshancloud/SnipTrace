@@ -387,4 +387,9 @@
   <sys:String x:Key="语言">Language</sys:String>
   <sys:String x:Key="版本">Version</sys:String>
   <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · Recording</sys:String>
+  <sys:String x:Key="空心箭头">Hollow arrow</sys:String>
+  <sys:String x:Key="箭头样式">Arrow style</sys:String>
+  <sys:String x:Key="空心">Hollow</sys:String>
+  <sys:String x:Key="实心锥形箭头">Filled tapered arrow</sys:String>
+  <sys:String x:Key="仅描边锥形箭头">Outlined tapered arrow</sys:String>
 </ResourceDictionary>

@@ -42,6 +42,13 @@ public enum ArrowHead
     Both
 }
 
+/// <summary>箭头绘制方式：填充（实心）或空心（仅描边）。</summary>
+public enum ArrowStyle
+{
+    Filled,
+    Hollow
+}
+
 /// <summary>颜色为 0xAARRGGBB，线宽与字号均为原图像素单位。</summary>
 public sealed record AnnotationStyle(uint Argb, double StrokeWidth, double Opacity)
 {
@@ -128,6 +135,9 @@ public sealed class ShapeAnnotation : Annotation
 
     /// <summary>箭头端头形式；多段箭头同样适用（起点 / 末端取首尾段方向）。</summary>
     public ArrowHead ArrowHead { get; set; } = ArrowHead.End;
+
+    /// <summary>箭头绘制方式：填充（默认）或空心描边。</summary>
+    public ArrowStyle ArrowStyle { get; set; } = ArrowStyle.Filled;
 
     /// <summary>箭头折线是否按正交（横 / 竖）方向吸附。</summary>
     public bool Elbow { get; set; }
@@ -283,6 +293,7 @@ public sealed class ShapeAnnotation : Annotation
         {
             ZIndex = ZIndex,
             ArrowHead = ArrowHead,
+            ArrowStyle = ArrowStyle,
             Elbow = Elbow
         };
         return clone;

@@ -18,7 +18,7 @@ internal static class SelectionToolbarIcons
     private const string RectanglePath = "M2.5,3.5 L11.5,3.5 L11.5,10.5 L2.5,10.5 Z";
     private const string EllipsePath = "M7,3 C10.3,3 12,4.6 12,7 C12,9.4 10.3,11 7,11 C3.7,11 2,9.4 2,7 C2,4.6 3.7,3 7,3 Z";
     private const string LinePath = "M2.5,11.5 L11.5,2.5";
-    private const string ArrowPath = "M2,12 L11,3 M11,3 L7.5,3.5 M11,3 L10.5,6.5";
+    private const string ArrowPath = "M1.6,11.6 L5.4,8.6 L11,3 L8.6,5.4 L2.4,12.4 Z";
 
     /// <summary>按按钮 Id 生成图标内容；图形 / 箭头按记住的子选项换几何并加小三角表示可切换。</summary>
     public static FrameworkElement For(string id, string variant = "") => id switch
@@ -30,8 +30,10 @@ internal static class SelectionToolbarIcons
             SelectionToolbarItems.VariantLine => LinePath,
             _ => RectanglePath
         })),
-        SelectionToolbarItems.Arrow => WithVariantChevron(Stroke(
-            variant == SelectionToolbarItems.VariantLine ? LinePath : ArrowPath)),
+        SelectionToolbarItems.Arrow => WithVariantChevron(
+            variant == SelectionToolbarItems.VariantLine ? Stroke(LinePath)
+            : variant == SelectionToolbarItems.VariantArrowHollow ? Stroke(ArrowPath)
+            : Filled(ArrowPath)),
         SelectionToolbarItems.Pen => Stroke("M2.5,11.5 L10,4 L12,2 M2.5,11.5 L2,13 L3.5,12.5"),
         SelectionToolbarItems.Text => TextGlyph(),
         SelectionToolbarItems.Number => Badge(),
@@ -68,6 +70,19 @@ internal static class SelectionToolbarIcons
             StrokeLineJoin = PenLineJoin.Round
         };
         BindForeground(path, Shape.StrokeProperty);
+        return path;
+    }
+
+    private static FrameworkElement Filled(string data)
+    {
+        var path = new Path
+        {
+            Data = Geometry.Parse(data),
+            Width = 14,
+            Height = 14,
+            Stretch = Stretch.None
+        };
+        BindForeground(path, Shape.FillProperty);
         return path;
     }
 

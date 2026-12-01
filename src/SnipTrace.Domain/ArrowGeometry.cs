@@ -22,6 +22,12 @@ public static class ArrowGeometry
     /// <summary>线段短于此长度就不画端头（避免退化三角形）。</summary>
     public const double MinSegmentLength = 0.5;
 
+    /// <summary>尾部半宽 = 线宽 × 0.35，保证箭头从窄尾向宽头渐扩。</summary>
+    public const double TailWidthRatio = 0.35;
+
+    /// <summary>尾部半宽下限，细线也能看出锥度。</summary>
+    public const double MinTailHalfWidth = 0.75;
+
     /// <summary>端头长度：按线宽计算并钳制到 8–44，再受线段长度约束。</summary>
     public static double HeadLength(double strokeWidth, double segmentLength = double.PositiveInfinity)
     {
@@ -61,6 +67,40 @@ public static class ArrowGeometry
             tip,
             new PointD(baseX - uy * halfWidth, baseY + ux * halfWidth),
             new PointD(baseX + uy * halfWidth, baseY - ux * halfWidth)
+        };
+    }
+
+    /// <summary>
+    /// 微信式锥形箭头多边形：尾部窄、头部宽，五个顶点依次绕行一周。
+    /// 首尾半宽都按线段方向求法向量，斜向箭头同样保持对称。
+    /// </summary>
+    public static IReadOnlyList<PointD> TaperedArrow(PointD from, PointD tip, double strokeWidth)
+    {
+        double dx = tip.X - from.X;
+        double dy = tip.Y - from.Y;
+        double length = Math.Sqrt(dx * dx + dy * dy);
+        if (!(length >= MinSegmentLength)) return Array.Empty<PointD>();
+
+        double headLength = HeadLength(strokeWidth, length);
+        if (!(headLength > 0.01)) return Array.Empty<PointD>();
+
+        double ux = dx / length;
+        double uy = dy / length;
+        double headHalfWidth = headLength * HeadWidthRatio;
+        double tailHalfWidth = Math.Max(MinTailHalfWidth, strokeWidth * TailWidthRatio);
+        double baseX = tip.X - ux * headLength;
+        double baseY = tip.Y - uy * headLength;
+
+        // 法向量 (-uy, ux)：两侧顶点关于线段轴对称。
+        double nx = -uy;
+        double ny = ux;
+        return new[]
+        {
+            new PointD(from.X + nx * tailHalfWidth, from.Y + ny * tailHalfWidth),
+            new PointD(baseX + nx * headHalfWidth, baseY + ny * headHalfWidth),
+            tip,
+            new PointD(baseX - nx * headHalfWidth, baseY - ny * headHalfWidth),
+            new PointD(from.X - nx * tailHalfWidth, from.Y - ny * tailHalfWidth)
         };
     }
 }

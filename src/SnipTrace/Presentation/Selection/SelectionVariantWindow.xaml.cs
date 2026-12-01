@@ -11,7 +11,7 @@ namespace SnipTrace.App.Presentation.Selection;
 
 /// <summary>
 /// 工具条「图形 / 箭头」按钮的弹出芯片层：图形可选矩形 / 椭圆 / 直线，
-/// 箭头可选箭头 / 直线。选中后保持展开，方便连续切换；点击覆盖层时收起。
+/// 箭头可选填充箭头 / 空心箭头 / 直线。选中后保持展开，方便连续切换；点击覆盖层时收起。
 /// </summary>
 public partial class SelectionVariantWindow : Window
 {
@@ -20,7 +20,8 @@ public partial class SelectionVariantWindow : Window
         (SelectionToolbarItems.Shape, SelectionToolbarItems.VariantRectangle),
         (SelectionToolbarItems.Shape, SelectionToolbarItems.VariantEllipse),
         (SelectionToolbarItems.Shape, SelectionToolbarItems.VariantLine),
-        (SelectionToolbarItems.Arrow, SelectionToolbarItems.VariantArrow),
+        (SelectionToolbarItems.Arrow, SelectionToolbarItems.VariantArrowFilled),
+        (SelectionToolbarItems.Arrow, SelectionToolbarItems.VariantArrowHollow),
         (SelectionToolbarItems.Arrow, SelectionToolbarItems.VariantLine)
     };
 

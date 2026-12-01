@@ -488,6 +488,37 @@ internal static class SelfTest
             check("细箭头端头窄", thinIsBlank, $"B={thin[0]},G={thin[1]},R={thin[2]}");
             check("粗箭头端头宽", thickIsInk, $"B={thick[0]},G={thick[1]},R={thick[2]}");
 
+            static ShapeAnnotation Arrow(double y, ArrowStyle style) => new(AnnotationKind.Arrow,
+                new[] { new PointD(20, y), new PointD(220, y) })
+            {
+                Style = new AnnotationStyle(0xFF1B2430, 6, 1),
+                ArrowStyle = style
+            };
+
+            var filledDoc = new AnnotationDocument(260, 160);
+            filledDoc.Add(Arrow(80, ArrowStyle.Filled));
+            var hollowDoc = new AnnotationDocument(260, 160);
+            hollowDoc.Add(Arrow(80, ArrowStyle.Hollow));
+            var filledBitmap = AnnotationRenderer.Render(white, filledDoc);
+            var hollowBitmap = AnnotationRenderer.Render(white, hollowDoc);
+
+            var shaft = new byte[4];
+            var outline = new byte[4];
+            filledBitmap.CopyPixels(new Int32Rect(150, 80, 1, 1), shaft, 4, 0);
+            hollowBitmap.CopyPixels(new Int32Rect(150, 80, 1, 1), outline, 4, 0);
+            bool shaftIsInk = shaft[0] < 200 || shaft[1] < 200 || shaft[2] < 200;
+            bool outlineIsBlank = outline[0] > 240 && outline[1] > 240 && outline[2] > 240;
+            check("箭头填充与空心可区分", shaftIsInk && outlineIsBlank,
+                $"实心中心={shaft[0]} 空心中心={outline[0]}");
+
+            var tailArea = new byte[4];
+            var headArea = new byte[4];
+            filledBitmap.CopyPixels(new Int32Rect(30, 85, 1, 1), tailArea, 4, 0);
+            filledBitmap.CopyPixels(new Int32Rect(185, 85, 1, 1), headArea, 4, 0);
+            bool tailBlank = tailArea[0] > 240 && tailArea[1] > 240 && tailArea[2] > 240;
+            bool headInk = headArea[0] < 200 || headArea[1] < 200 || headArea[2] < 200;
+            check("箭头尾部窄头部宽", tailBlank && headInk, $"尾={tailArea[0]} 头={headArea[0]}");
+
             // 存一张对照图：三种线宽的端头 + 三段折线 + 正心形号标。
             using var demo = new Bitmap(560, 240);
             using (var graphics = Graphics.FromImage(demo)) graphics.Clear(Color.White);
@@ -503,6 +534,11 @@ internal static class SelfTest
             demoDocument.Add(new ShapeAnnotation(AnnotationKind.Arrow, new[] { new PointD(30, 190), new PointD(240, 190) })
             {
                 Style = new AnnotationStyle(0xFF1B2430, 16, 1)
+            });
+            demoDocument.Add(new ShapeAnnotation(AnnotationKind.Arrow, new[] { new PointD(30, 150), new PointD(240, 150) })
+            {
+                Style = new AnnotationStyle(0xFF1B2430, 6, 1),
+                ArrowStyle = ArrowStyle.Hollow
             });
             demoDocument.Add(new ShapeAnnotation(AnnotationKind.Arrow,
                 new[] { new PointD(300, 190), new PointD(420, 190), new PointD(420, 60) })

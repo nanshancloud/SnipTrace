@@ -354,6 +354,8 @@ public static class SelectionToolbarItems
     public const string VariantEllipse = "ellipse";
     public const string VariantLine = "line";
     public const string VariantArrow = "arrow";
+    public const string VariantArrowFilled = "arrow-filled";
+    public const string VariantArrowHollow = "arrow-hollow";
 
     /// <summary>旧版本按钮 Id（迁移：矩形 / 椭圆并入图形，选择 / 橡皮移除）。</summary>
     public const string LegacySelect = "select";
@@ -384,7 +386,12 @@ public static class SelectionToolbarItems
         return id switch
         {
             Shape => text is VariantRectangle or VariantEllipse or VariantLine ? text : VariantRectangle,
-            Arrow => text is VariantLine ? VariantLine : VariantArrow,
+            Arrow => text switch
+            {
+                VariantLine => VariantLine,
+                VariantArrowHollow => VariantArrowHollow,
+                _ => VariantArrowFilled
+            },
             _ => string.Empty
         };
     }

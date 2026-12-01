@@ -387,4 +387,9 @@
   <sys:String x:Key="语言">语言</sys:String>
   <sys:String x:Key="版本">版本</sys:String>
   <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · 正在录制</sys:String>
+  <sys:String x:Key="空心箭头">空心箭头</sys:String>
+  <sys:String x:Key="箭头样式">箭头样式</sys:String>
+  <sys:String x:Key="空心">空心</sys:String>
+  <sys:String x:Key="实心锥形箭头">实心锥形箭头</sys:String>
+  <sys:String x:Key="仅描边锥形箭头">仅描边锥形箭头</sys:String>
 </ResourceDictionary>

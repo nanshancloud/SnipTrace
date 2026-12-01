@@ -55,6 +55,7 @@ public partial class EditorWindow : Window
     private bool _propertiesOverlay;
     private bool? _topBarIcons;
     private ArrowHead _arrowHead = ArrowHead.End;
+    private ArrowStyle _arrowStyle = ArrowStyle.Filled;
     private bool _arrowElbow;
     private BadgeShape _badgeShape = BadgeShape.Circle;
     private BadgeFillMode _badgeFill = BadgeFillMode.Fill;
@@ -320,7 +321,21 @@ public partial class EditorWindow : Window
 
             var selectedArrow = Canvas.Selection.OfType<ShapeAnnotation>().FirstOrDefault(s => s.Kind == AnnotationKind.Arrow);
             var arrowHead = selectedArrow?.ArrowHead ?? _arrowHead;
+            var arrowStyle = selectedArrow?.ArrowStyle ?? _arrowStyle;
             bool arrowElbow = selectedArrow?.Elbow ?? _arrowElbow;
+            ArrowStylePanel.Children.Clear();
+            foreach (var (style, label, hint) in new[]
+            {
+                (ArrowStyle.Filled, L.T("填充"), L.T("实心锥形箭头")),
+                (ArrowStyle.Hollow, L.T("空心"), L.T("仅描边锥形箭头"))
+            })
+            {
+                var capturedStyle = style;
+                var styleChip = Chip(label, arrowStyle == style, () => SetArrowStyle(capturedStyle));
+                styleChip.ToolTip = hint;
+                ArrowStylePanel.Children.Add(styleChip);
+            }
+
             ArrowModePanel.Children.Clear();
             foreach (var (head, elbow, label, hint) in new[]
             {
@@ -655,6 +670,20 @@ public partial class EditorWindow : Window
                 arrow.ArrowHead = head;
                 arrow.Elbow = elbow;
             }
+        });
+
+        if (Canvas.Tool != EditorTool.Arrow) SelectTool(EditorTool.Arrow);
+        RefreshPanels();
+    }
+
+    /// <summary>箭头样式：填充（实心）或空心（描边）；已有选中的箭头一并改。</summary>
+    private void SetArrowStyle(ArrowStyle style)
+    {
+        _arrowStyle = style;
+        Canvas.ArrowStyle = style;
+        Canvas.ApplyToSelection(annotation =>
+        {
+            if (annotation is ShapeAnnotation { Kind: AnnotationKind.Arrow } arrow) arrow.ArrowStyle = style;
         });
 
         if (Canvas.Tool != EditorTool.Arrow) SelectTool(EditorTool.Arrow);
