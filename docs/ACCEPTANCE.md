@@ -15,6 +15,7 @@
 
 | 日期 | 环境 | 窗口尺寸（DIP） | 场景 | 结果 |
 |---|---|---|---|---|
+| 2026-12-01 | — | — | `pwsh -File tools/package.ps1` | 1.0.5：单测 180 项通过；自检 72 项 PASS、0 FAIL；两个 zip 解压后 `--selftest` 各 72 项 PASS、0 FAIL；exe `FileVersion` 1.0.5.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.5，文件数 5 / 482 |
 | 2026-12-01 | — | — | `pwsh -File tools/package.ps1` | 1.0.4：单测 180 项通过；自检 72 项 PASS、0 FAIL（含「托盘菜单语言切换」回归项）；两个 zip 解压后 `--selftest` 各 72 项 PASS、0 FAIL；exe `FileVersion` 1.0.4.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.4，文件数 5 / 482 |
 | 2026-11-24 | — | — | `pwsh -File tools/package.ps1` | 1.0.3：单测 180 项通过；两个 zip 解压后 `--selftest` 各 71 项 PASS、0 FAIL；exe `FileVersion` 1.0.3.0、无 `.pdb`；MSI ProductName `SnipTrace`、ProductVersion 1.0.3，含语言选择页（8 选项）与八语言协议，文件数 5 / 482；README 510 字符 |
 | 2026-11-23 | — | — | `pwsh -File tools/package.ps1` | 1.0.2：生成 4 个包（自包含 zip 75.5 MB / MSI 62.0 MB，框架依赖 zip 与 MSI 各 0.2 MB）；两个 zip 解压后 `--selftest` 各 71 项 PASS、0 FAIL；exe `FileVersion` 1.0.2.0；两个 MSI ProductVersion 1.0.2、ProductName「屏迹 SnipTrace」、共用 UpgradeCode，含 5 / 482 个文件、开始菜单与桌面快捷方式 |
