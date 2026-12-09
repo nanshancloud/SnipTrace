@@ -209,6 +209,7 @@ internal static class SelfTest
         CheckUpdateService(Check);
         CheckTrayOptions(Check);
         CheckTrayLocalization(Check);
+        CheckAllLanguages(Check);
         CheckEditorInteractions(Check);
         CheckEditorPanelSync(Check);
         CheckEditorUndoRedo(Check);
@@ -1124,6 +1125,46 @@ internal static class SelfTest
         catch (Exception ex)
         {
             check("托盘菜单语言切换", false, ex.Message);
+        }
+        finally
+        {
+            LanguageManager.Apply(LanguageModes.SimplifiedChinese);
+        }
+    }
+
+    /// <summary>八种语言都要有可用字典，切换后立即拿到对应译文。</summary>
+    private static void CheckAllLanguages(Action<string, bool, string?> check)
+    {
+        try
+        {
+            var expected = new[]
+            {
+                (LanguageModes.English, "Capture"),
+                (LanguageModes.SimplifiedChinese, "截图"),
+                (LanguageModes.TraditionalChinese, "截圖"),
+                (LanguageModes.Japanese, "スクリーンショット"),
+                (LanguageModes.Korean, "캡처"),
+                (LanguageModes.French, "Capture"),
+                (LanguageModes.Spanish, "Captura"),
+                (LanguageModes.Italian, "Cattura")
+            };
+            bool ok = true;
+            string observed = string.Empty;
+            foreach (var (code, capture) in expected)
+            {
+                LanguageManager.Apply(code);
+                string actual = LanguageManager.T("截图");
+                if (!string.Equals(actual, capture, StringComparison.Ordinal))
+                {
+                    ok = false;
+                    observed += $"{code}:{actual} ";
+                }
+            }
+            check("八种语言字典全部生效", ok, observed);
+        }
+        catch (Exception ex)
+        {
+            check("八种语言字典全部生效", false, ex.Message);
         }
         finally
         {

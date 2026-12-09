@@ -392,4 +392,6 @@
   <sys:String x:Key="空心">空心</sys:String>
   <sys:String x:Key="实心锥形箭头">實心錐形箭頭</sys:String>
   <sys:String x:Key="仅描边锥形箭头">僅描邊錐形箭頭</sys:String>
+  <sys:String x:Key="{}{0} 喚起選區 · 選后在工具條選擇 GIF / 錄屏 / 完成">{}{0} 喚起選區 · 選后在工具條選擇 GIF / 錄屏 / 完成</sys:String>
+  <sys:String x:Key="{}{0} 截圖 · {1} GIF · {2} 錄屏">{}{0} 截圖 · {1} GIF · {2} 錄屏</sys:String>
 </ResourceDictionary>

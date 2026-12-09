@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using SnipTrace.App.Infrastructure.Platform;
 using SnipTrace.App.Presentation.Services;
 using SnipTrace.App.Presentation.ViewModels;
 using SnipTrace.Domain;
@@ -17,17 +18,18 @@ namespace SnipTrace.App.Presentation.Views;
 
 public partial class ShellWindow : Window
 {
-    private static readonly (string Key, string Label, string Glyph)[] NavDefinitions =
+    private static readonly (string Key, string LabelKey, string Glyph)[] NavDefinitions =
     {
-        ("home", L.T("截图"), "▣"),
+        ("home", "截图", "▣"),
         ("gif", "GIF", "◉"),
-        ("video", L.T("录屏"), "▶"),
-        ("recent", L.T("最近"), "☰"),
-        ("settings", L.T("设置"), "⚙"),
-        ("about", L.T("关于"), "◎")
+        ("video", "录屏", "▶"),
+        ("recent", "最近", "☰"),
+        ("settings", "设置", "⚙"),
+        ("about", "关于", "◎")
     };
 
     private readonly List<(RadioButton Button, TextBlock Label)> _navButtons = new();
+    private readonly List<(string LabelKey, TextBlock Label)> _navLabels = new();
     private HomeView? _home;
     private ModeView? _gifPage;
     private ModeView? _videoPage;
@@ -41,6 +43,8 @@ public partial class ShellWindow : Window
     {
         InitializeComponent();
         BuildNavigation();
+        LanguageManager.Changed += OnLanguageChanged;
+        Closed += (_, _) => LanguageManager.Changed -= OnLanguageChanged;
         ApplyStoredLayout();
         Navigate("home");
         UpdateStatusBar();
@@ -108,10 +112,20 @@ public partial class ShellWindow : Window
     {
         var settings = Services.Settings;
         ShortcutHintText.Text = settings.HotkeyMode == HotkeyModes.Unified
-            ? $"{settings.CaptureHotkey} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成"
-            : $"{settings.CaptureHotkey} 截图 · {settings.GifHotkey} GIF · {settings.VideoHotkey} 录屏";
+            ? string.Format(L.T("{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成"), settings.CaptureHotkey)
+            : string.Format(L.T("{0} 截图 · {1} GIF · {2} 录屏"),
+                settings.CaptureHotkey, settings.GifHotkey, settings.VideoHotkey);
         OutputDirectoryText.Text = L.T("输出目录：") + settings.ScreenshotDirectory;
         SetTrayState(L.T("托盘常驻"));
+    }
+
+    /// <summary>语言切换后刷新代码生成的导航标签与状态栏文案。</summary>
+    private void OnLanguageChanged()
+    {
+        foreach (var (key, label) in _navLabels) label.Text = L.T(key);
+        UpdateStatusBar();
+        _settingsPage?.LoadFrom(Services.Settings);
+        _home?.RefreshHotkeys(Services.Settings);
     }
 
     /// <summary>标题栏状态与底部状态栏的托盘状态保持同步。</summary>
@@ -123,8 +137,9 @@ public partial class ShellWindow : Window
 
     private void BuildNavigation()
     {
-        foreach (var (key, label, glyph) in NavDefinitions)
+        foreach (var (key, labelKey, glyph) in NavDefinitions)
         {
+            string label = L.T(labelKey);
             var button = new RadioButton
             {
                 Style = (Style)FindResource("NavItem"),
@@ -135,6 +150,7 @@ public partial class ShellWindow : Window
             button.Checked += NavItem_Checked;
             NavList.Children.Add(button);
             _navButtons.Add((button, labelBlock));
+            _navLabels.Add((labelKey, labelBlock));
 
             var topButton = new RadioButton
             {
@@ -142,10 +158,11 @@ public partial class ShellWindow : Window
                 GroupName = "topnav",
                 Tag = key,
                 Margin = new Thickness(0, 0, 4, 0),
-                Content = BuildNavContent(label, glyph, out _)
+                Content = BuildNavContent(label, glyph, out var topLabelBlock)
             };
             topButton.Checked += NavItem_Checked;
             TopNavList.Children.Add(topButton);
+            _navLabels.Add((labelKey, topLabelBlock));
         }
     }
 

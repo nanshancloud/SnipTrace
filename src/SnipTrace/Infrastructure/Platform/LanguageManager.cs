@@ -46,13 +46,9 @@ public static class LanguageManager
         var dictionaries = Application.Current?.Resources.MergedDictionaries;
         if (dictionaries is null) return;
 
-        // 尚未翻译的语言先用英文字典兜底，避免出现无文案的空白界面。
-        string resourceCode = code is LanguageModes.English or LanguageModes.SimplifiedChinese or LanguageModes.TraditionalChinese
-            ? code
-            : LanguageModes.English;
         var strings = new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/Localization/Lang.{resourceCode}.xaml")
+            Source = new Uri($"pack://application:,,,/Localization/Lang.{code}.xaml")
         };
 
         int index = -1;
