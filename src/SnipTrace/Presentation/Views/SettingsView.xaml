@@ -83,8 +83,16 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{DynamicResource 语言}" VerticalAlignment="Center" Style="{StaticResource CaptionText}" />
-                <!-- 语言选择改成与主题 / 托盘图标同一套胶囊单选：原生 ComboBox 在深色主题下是白底白字 -->
-                <WrapPanel x:Name="LanguagePanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" />
+                <!-- 圆角下拉框（ComboBox 样式在 Themes/Theme.xaml，跟随深浅主题）；用 ItemTemplate 而不是 DisplayMemberPath，收起态才会显示语言名 -->
+                <ComboBox x:Name="LanguageCombo" Grid.Column="1" Width="200" HorizontalAlignment="Left"
+                          ItemsSource="{x:Static platform:LanguageManager.Supported}"
+                          SelectedValuePath="Code">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </Grid>
             <StackPanel Orientation="Horizontal">
                 <RadioButton x:Name="ThemeDarkRadio" Content="{DynamicResource 深色}" GroupName="AppTheme" Style="{StaticResource FormatRadio}"
