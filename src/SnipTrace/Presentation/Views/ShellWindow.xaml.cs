@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -18,14 +19,15 @@ namespace SnipTrace.App.Presentation.Views;
 
 public partial class ShellWindow : Window
 {
-    private static readonly (string Key, string LabelKey, string Glyph)[] NavDefinitions =
+    /// <summary>导航项：文案键 + 矢量图标键（图标定义在 Themes/Icons.xaml）。</summary>
+    private static readonly (string Key, string LabelKey, string IconKey)[] NavDefinitions =
     {
-        ("home", "截图", "▣"),
-        ("gif", "GIF", "◉"),
-        ("video", "录屏", "▶"),
-        ("recent", "最近", "☰"),
-        ("settings", "设置", "⚙"),
-        ("about", "关于", "◎")
+        ("home", "截图", "Icon.Screenshot"),
+        ("gif", "GIF", "Icon.Gif"),
+        ("video", "录屏", "Icon.Video"),
+        ("recent", "最近", "Icon.Recent"),
+        ("settings", "设置", "Icon.Settings"),
+        ("about", "关于", "Icon.About")
     };
 
     private readonly List<(RadioButton Button, TextBlock Label, string LabelKey)> _navButtons = new();
@@ -139,7 +141,7 @@ public partial class ShellWindow : Window
 
     private void BuildNavigation()
     {
-        foreach (var (key, labelKey, glyph) in NavDefinitions)
+        foreach (var (key, labelKey, iconKey) in NavDefinitions)
         {
             string label = L.T(labelKey);
             var button = new RadioButton
@@ -147,7 +149,7 @@ public partial class ShellWindow : Window
                 Style = (Style)FindResource("NavItem"),
                 GroupName = "nav",
                 Tag = key,
-                Content = BuildNavContent(label, glyph, out var labelBlock)
+                Content = BuildNavContent(label, iconKey, out var labelBlock)
             };
             button.Checked += NavItem_Checked;
             button.ToolTip = label;
@@ -158,17 +160,29 @@ public partial class ShellWindow : Window
         }
     }
 
-    private static StackPanel BuildNavContent(string label, string glyph, out TextBlock labelBlock)
+    private static StackPanel BuildNavContent(string label, string iconKey, out TextBlock labelBlock)
     {
-        var panel = new StackPanel { Orientation = Orientation.Horizontal };
-        panel.Children.Add(new TextBlock
+        // 矢量图标：描边色绑到宿主 RadioButton 的 Foreground，悬停 / 选中自动跟随主题。
+        var icon = new System.Windows.Shapes.Path
         {
-            Text = glyph,
+            Data = (Geometry)Application.Current.FindResource(iconKey),
             Width = 18,
-            TextAlignment = TextAlignment.Center,
-            FontSize = 13,
+            Height = 18,
+            Stretch = Stretch.Uniform,
+            StrokeThickness = 2,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
             VerticalAlignment = VerticalAlignment.Center
+        };
+
+        icon.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new Binding(nameof(Control.Foreground))
+        {
+            RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(RadioButton), 1)
         });
+
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        panel.Children.Add(icon);
         labelBlock = new TextBlock
         {
             Text = label,

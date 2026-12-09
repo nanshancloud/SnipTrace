@@ -20,12 +20,14 @@ public static class ThemeManager
                     : "pack://application:,,,/Themes/Brushes.Dark.xaml")
         };
 
-        // 按来源定位画刷字典：Themes/Tokens.xaml 也必须保留在合并列表里，
-        // 不能再假设画刷固定是第 0 个（改为按 URI 匹配，找不到再插到最前）。
+        // 必须「替换」而不是「追加」：MergedDictionaries 的查找是**逆序**的（后加入的优先），
+        // 只要旧画刷字典还留在列表里，新主题就会被旧主题盖掉（表现为选了浅色仍是深色）。
+        // 因此按文件名定位现有的 Brushes.*.xaml，就地把内容换掉；找不到才插到最前面。
         for (int i = 0; i < dictionaries.Count; i++)
         {
             string source = dictionaries[i].Source?.OriginalString ?? string.Empty;
-            if (source.Contains("/Themes/Brushes.", StringComparison.OrdinalIgnoreCase))
+            if (source.EndsWith("Brushes.Dark.xaml", StringComparison.OrdinalIgnoreCase)
+                || source.EndsWith("Brushes.Light.xaml", StringComparison.OrdinalIgnoreCase))
             {
                 dictionaries[i] = brushes;
                 return;

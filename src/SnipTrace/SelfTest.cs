@@ -206,6 +206,7 @@ internal static class SelfTest
 
         CheckWindowLayouts(root, Check);
         CheckWindowFrame(Check);
+        CheckThemeSwitch(Check);
         CheckSettingsLiveApply(Check);
         CheckAboutPage(ShotRoot, Check);
         CheckUpdateService(Check);
@@ -1350,6 +1351,40 @@ internal static class SelfTest
         catch (Exception ex)
         {
             check("关于页渲染", false, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 主题切换必须真正替换画刷字典：MergedDictionaries 是逆序查找的，
+    /// 只要合并列表里还留着一份旧的 Brushes.*.xaml，新主题就会被旧主题盖掉
+    /// （表现为「选了浅色仍然是深色」）。
+    /// </summary>
+    private static void CheckThemeSwitch(Action<string, bool, string?> check)
+    {
+        try
+        {
+            ThemeManager.Apply(ThemeModes.Dark);
+            System.Windows.Media.Color? dark =
+                (Application.Current.TryFindResource("BgBrush") as System.Windows.Media.SolidColorBrush)?.Color;
+
+            ThemeManager.Apply(ThemeModes.Light);
+            System.Windows.Media.Color? light =
+                (Application.Current.TryFindResource("BgBrush") as System.Windows.Media.SolidColorBrush)?.Color;
+
+            int brushDictionaries = Application.Current.Resources.MergedDictionaries
+                .Count(dictionary => (dictionary.Source?.OriginalString ?? string.Empty)
+                    .Contains("Brushes.", StringComparison.OrdinalIgnoreCase));
+
+            check("主题切换生效",
+                dark is not null && light is not null && dark != light && brushDictionaries == 1,
+                $"dark={dark} light={light} brushes={brushDictionaries}");
+
+            // 恢复深色，避免影响后续界面的渲染断言。
+            ThemeManager.Apply(ThemeModes.Dark);
+        }
+        catch (Exception ex)
+        {
+            check("主题切换生效", false, ex.Message);
         }
     }
 

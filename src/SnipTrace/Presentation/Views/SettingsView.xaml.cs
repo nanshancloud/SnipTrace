@@ -38,6 +38,8 @@ public partial class SettingsView : UserControl
         _settings = settings;
         _paths = paths;
 
+        BuildLanguageOptions();
+
         _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
         _debounce.Tick += (_, _) =>
         {
@@ -47,6 +49,54 @@ public partial class SettingsView : UserControl
 
         LoadFrom(settings);
         HookEvents();
+    }
+
+    /// <summary>
+    /// 语言选项用与主题 / 托盘图标同一套胶囊单选：原生 ComboBox 在深色主题下会变成白底白字，
+    /// 看起来就像「语言切换控件丢了」。
+    /// </summary>
+    private void BuildLanguageOptions()
+    {
+        foreach (LanguageOption option in LanguageManager.Supported)
+        {
+            var radio = new RadioButton
+            {
+                Content = option.DisplayName,
+                GroupName = "AppLanguage",
+                Style = (Style)FindResource("FormatRadio"),
+                Margin = new Thickness(0, 0, 8, 8),
+                Tag = option.Code
+            };
+
+            radio.Checked += (_, _) =>
+            {
+                if (_loading) return;
+                Queue();
+            };
+
+            LanguagePanel.Children.Add(radio);
+        }
+    }
+
+    private void SyncLanguageSelection(string code)
+    {
+        foreach (object child in LanguagePanel.Children)
+        {
+            if (child is RadioButton radio)
+            {
+                radio.IsChecked = string.Equals(radio.Tag as string, code, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+    }
+
+    private string SelectedLanguageCode()
+    {
+        foreach (object child in LanguagePanel.Children)
+        {
+            if (child is RadioButton { IsChecked: true } radio && radio.Tag is string code) return code;
+        }
+
+        return LanguageModes.English;
     }
 
     public event Action? SettingsSaved;
@@ -87,7 +137,7 @@ public partial class SettingsView : UserControl
 
             if (settings.Theme == ThemeModes.Light) ThemeLightRadio.IsChecked = true;
             else ThemeDarkRadio.IsChecked = true;
-            LanguageCombo.SelectedValue = settings.Language;
+            SyncLanguageSelection(settings.Language);
 
             if (settings.TrayIconMode == TrayIconModes.Color) TrayColorRadio.IsChecked = true;
             else if (settings.TrayIconMode == TrayIconModes.Light) TrayLightRadio.IsChecked = true;
@@ -391,7 +441,7 @@ public partial class SettingsView : UserControl
         HotkeyUnifiedRadio.Checked += OnToggle;
         ThemeDarkRadio.Checked += OnToggle;
         ThemeLightRadio.Checked += OnToggle;
-        LanguageCombo.SelectionChanged += (_, _) => { if (!_loading) Queue(); };
+        // 语言胶囊的 Checked 在 BuildLanguageOptions 里统一挂：切换即预览，再走防抖保存。
         TrayAutoRadio.Checked += OnToggle;
         TrayColorRadio.Checked += OnToggle;
         TrayLightRadio.Checked += OnToggle;
@@ -448,7 +498,7 @@ public partial class SettingsView : UserControl
             CheckUpdatesOnStartup = CheckUpdateCheck.IsChecked == true,
             HotkeyMode = HotkeyUnifiedRadio.IsChecked == true ? HotkeyModes.Unified : HotkeyModes.Individual,
             Theme = ThemeLightRadio.IsChecked == true ? ThemeModes.Light : ThemeModes.Dark,
-            Language = LanguageCombo.SelectedValue as string ?? LanguageModes.English,
+            Language = SelectedLanguageCode(),
             TrayIconMode = TrayColorRadio.IsChecked == true
                 ? TrayIconModes.Color
                 : TrayLightRadio.IsChecked == true ? TrayIconModes.Light : TrayIconModes.Auto,

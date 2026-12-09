@@ -19,14 +19,31 @@
 
         <Grid Grid.Row="0" Background="{DynamicResource BgBrush}" MouseLeftButtonDown="TitleBar_MouseDown">
             <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
-                <Image Width="18" Height="18" Source="pack://application:,,,/Assets/app.ico"
-                       RenderOptions.BitmapScalingMode="HighQuality" ToolTip="SnipTrace" />
+                <!-- 品牌标记：改用矢量取景框。18 px 的 .ico 是 256 px 帧缩下来的，相机造型糊成一个点。 -->
+                <Grid Width="20" Height="20" VerticalAlignment="Center" ToolTip="SnipTrace">
+                    <Border CornerRadius="6" Background="{DynamicResource AccentBrush}" />
+                    <Path Data="{StaticResource Icon.LogoFrame}" Stroke="White" StrokeThickness="2"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Margin="4" Stretch="Uniform" />
+                </Grid>
                 <TextBlock Text="SnipTrace" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,6,0" VerticalAlignment="Center">
-                <Button Content="—" Style="{StaticResource IconButton}" Click="Minimize_Click" ToolTip="{DynamicResource 最小化}" FontSize="13" />
-                <Button Content="▢" Style="{StaticResource IconButton}" Click="Maximize_Click" ToolTip="{DynamicResource 最大化}" FontSize="12" />
-                <Button Content="✕" Style="{StaticResource IconButton}" Click="Close_Click" ToolTip="{DynamicResource 关闭到托盘}" FontSize="12" />
+                <Button Style="{StaticResource IconButton}" Click="Minimize_Click" ToolTip="{DynamicResource 最小化}">
+                    <Path Data="{StaticResource Icon.Minimize}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.8"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Click="Maximize_Click" ToolTip="{DynamicResource 最大化}">
+                    <Path Data="{StaticResource Icon.Maximize}" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.8"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeLineJoin="Round" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Click="Close_Click" ToolTip="{DynamicResource 关闭到托盘}">
+                    <Path Data="{StaticResource Icon.Close}" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.8"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Button>
             </StackPanel>
         </Grid>
 

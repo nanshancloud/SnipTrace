@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      线性图标：统一 24×24 视框、2 px 描边、圆角端点。
+      颜色不写死：用 Stroke 绑到宿主控件的 Foreground，悬停 / 选中态自动跟随主题。
+      取代原先用「▣ ◉ ▶ ☰ ⚙ ◎ — ▢ ✕」等文本字符当图标——那些字符在不同字体下形状与字重都不一致。
+    -->
+
+    <!-- 区域截图：选框四角 -->
+    <Geometry x:Key="Icon.Screenshot">M4,9 V4 H9 M15,4 H20 V9 M20,15 V20 H15 M9,20 H4 V15</Geometry>
+
+    <!-- GIF：横幅 + 播放三角 -->
+    <Geometry x:Key="Icon.Gif">M4,6 H20 V18 H4 Z M10,10 L14.2,12 L10,14 Z</Geometry>
+
+    <!-- 录屏：机身 + 镜头 -->
+    <Geometry x:Key="Icon.Video">M3.5,8 H13.5 V16 H3.5 Z M13.5,11 L20,8.5 V15.5 L13.5,13 Z</Geometry>
+
+    <!-- 最近：时钟 -->
+    <Geometry x:Key="Icon.Recent">M12,4 A8,8 0 1 1 11.9,4 M12,7.6 V12.2 L15.2,14.2</Geometry>
+
+    <!-- 设置：滑杆 -->
+    <Geometry x:Key="Icon.Settings">M4,7.5 H20 M4,12 H20 M4,16.5 H20 M9,5.4 V9.6 M16,9.9 V14.1 M7,14.4 V18.6</Geometry>
+
+    <!-- 关于：信息 -->
+    <Geometry x:Key="Icon.About">M12,4 A8,8 0 1 1 11.9,4 M12,11 V16.2 M12,7.9 V8.2</Geometry>
+
+    <!-- 窗口按钮 -->
+    <Geometry x:Key="Icon.Minimize">M5,12 H19</Geometry>
+    <Geometry x:Key="Icon.Maximize">M6.5,6.5 H17.5 V17.5 H6.5 Z</Geometry>
+    <Geometry x:Key="Icon.Close">M7,7 L17,17 M17,7 L7,17</Geometry>
+
+    <!-- 品牌标记：取景框四角（与截图图标同源，缩到 18 px 仍可辨识） -->
+    <Geometry x:Key="Icon.LogoFrame">M6,12 V6 H12 M12,6 H18 V12 M18,12 V18 H12 M12,18 H6 V12</Geometry>
+
+</ResourceDictionary>
