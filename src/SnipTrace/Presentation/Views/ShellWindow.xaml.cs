@@ -111,9 +111,10 @@ public partial class ShellWindow : Window
     public void UpdateStatusBar()
     {
         var settings = Services.Settings;
+        // 走 L.Format：译文格式串损坏时回退英文 / 键名，不再抛 FormatException 闪退。
         ShortcutHintText.Text = settings.HotkeyMode == HotkeyModes.Unified
-            ? string.Format(L.T("{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成"), settings.CaptureHotkey)
-            : string.Format(L.T("{0} 截图 · {1} GIF · {2} 录屏"),
+            ? L.Format("{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成", settings.CaptureHotkey)
+            : L.Format("{0} 截图 · {1} GIF · {2} 录屏",
                 settings.CaptureHotkey, settings.GifHotkey, settings.VideoHotkey);
         OutputDirectoryText.Text = L.T("输出目录：") + settings.ScreenshotDirectory;
         SetTrayState(L.T("托盘常驻"));

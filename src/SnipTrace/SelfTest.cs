@@ -213,6 +213,7 @@ internal static class SelfTest
         CheckTrayLocalization(Check);
         CheckAllLanguages(Check);
         CheckLanguageParity(Check);
+        CheckFormatStrings(Check);
         CheckEditorInteractions(Check);
         CheckEditorPanelSync(Check);
         CheckEditorUndoRedo(Check);
@@ -1218,6 +1219,60 @@ internal static class SelfTest
         catch (Exception ex)
         {
             check("八种语言键值齐平", false, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 每条译文里的格式串都必须能被 string.Format 解析，并且不能丢掉键里的占位符。
+    /// 写坏一处（例如值里残留 XAML 转义「{}」）就会在状态栏抛 FormatException 把程序打崩。
+    /// </summary>
+    private static void CheckFormatStrings(Action<string, bool, string?> check)
+    {
+        var problems = new List<string>();
+
+        try
+        {
+            foreach (LanguageOption option in LanguageManager.Supported)
+            {
+                var dictionary = new ResourceDictionary
+                {
+                    Source = new Uri($"pack://application:,,,/Localization/Lang.{option.Code}.xaml")
+                };
+
+                foreach (object keyObject in dictionary.Keys)
+                {
+                    string key = keyObject?.ToString() ?? string.Empty;
+                    if (!key.Contains('{')) continue;
+                    if (dictionary[keyObject] is not string value) continue;
+
+                    try
+                    {
+                        string.Format(value, "1", "2", "3");
+                    }
+                    catch (FormatException)
+                    {
+                        problems.Add($"{option.Code} 格式错误：{key}");
+                        continue;
+                    }
+
+                    for (int index = 0; index < 3; index++)
+                    {
+                        string placeholder = "{" + index + "}";
+                        if (key.Contains(placeholder, StringComparison.Ordinal)
+                            && !value.Contains(placeholder, StringComparison.Ordinal))
+                        {
+                            problems.Add($"{option.Code} 丢占位符 {placeholder}：{key}");
+                        }
+                    }
+                }
+            }
+
+            check("译文格式串可用", problems.Count == 0,
+                problems.Count == 0 ? "8 种语言全部通过" : string.Join("；", problems.Take(3)));
+        }
+        catch (Exception ex)
+        {
+            check("译文格式串可用", false, ex.Message);
         }
     }
 

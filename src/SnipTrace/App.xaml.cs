@@ -21,6 +21,11 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // 先挂异常处理：主窗口构造、语言字典加载这些启动阶段的异常也要落日志并给出提示，
+        // 否则用户看到的只是「闪退」，error.log 里什么都没有。
+        DispatcherUnhandledException += OnUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+
         // 自检 / 直开窗口等早退分支还没有设置对象，先用默认语言初始化字典。
         LanguageManager.Apply(LanguageModes.English);
 
@@ -110,7 +115,6 @@ public partial class App : Application
         }
 
         WireTray();
-        DispatcherUnhandledException += OnUnhandledException;
 
         var failures = _services.ApplyHotkeys();
         if (failures.Count > 0 && _services.Settings.WarnHotkeyFailure)
@@ -193,6 +197,25 @@ public partial class App : Application
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        WriteErrorLog(e.Exception);
+
+        _services?.Toasts.Warn(L.T("出现未处理的错误"), e.Exception.Message);
+        e.Handled = true;
+
+        // 启动阶段就失败时没有可用的主窗口，继续挂着只会变成「后台幽灵进程」。
+        if (MainWindow is null) Shutdown(1);
+    }
+
+    /// <summary>非 UI 线程的未处理异常：进程即将终止，只能先把现场写进日志。</summary>
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        WriteErrorLog(e.ExceptionObject as Exception);
+    }
+
+    private void WriteErrorLog(Exception? exception)
+    {
+        if (exception is null) return;
+
         try
         {
             string directory = _services?.Paths.RootDirectory ?? System.IO.Path.GetTempPath();
@@ -202,14 +225,12 @@ public partial class App : Application
             var log = new System.IO.FileInfo(logPath);
             if (log.Exists && log.Length > 2 * 1024 * 1024) log.Delete();
 
-            System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] {e.Exception}{Environment.NewLine}");
+            System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {exception}{Environment.NewLine}");
         }
         catch (Exception)
         {
+            // 写日志失败不能再抛，否则会掩盖原始异常。
         }
-
-        _services?.Toasts.Warn(L.T("出现未处理的错误"), e.Exception.Message);
-        e.Handled = true;
     }
 
     protected override void OnExit(ExitEventArgs e)

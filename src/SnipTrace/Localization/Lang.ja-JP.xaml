@@ -22,8 +22,8 @@
   <sys:String x:Key="MP4 视频 (*.mp4)|*.mp4">MP4 動画 (*.mp4)|*.mp4</sys:String>
   <sys:String x:Key="MP4 转 GIF 失败">MP4 から GIF への変換に失敗しました</sys:String>
   <sys:String x:Key="PNG 图片 (*.png)|*.png">PNG 画像 (*.png)|*.png</sys:String>
-  <sys:String x:Key="{}{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成">{}{0} で選択範囲を起動 · 選択後にツールバーで GIF / 画面録画 / 完了を選択</sys:String>
-  <sys:String x:Key="{}{0} 截图 · {1} GIF · {2} 录屏">{}{0} でスクリーンショット · {1} で GIF · {2} で画面録画</sys:String>
+  <sys:String x:Key="{}{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成">{0} で選択範囲を起動 · 選択後にツールバーで GIF / 画面録画 / 完了を選択</sys:String>
+  <sys:String x:Key="{}{0} 截图 · {1} GIF · {2} 录屏">{0} でスクリーンショット · {1} で GIF · {2} で画面録画</sys:String>
   <sys:String x:Key="。可在设置中重新录入。">。設定で再登録できます。</sys:String>
   <sys:String x:Key="三种动作独立快捷键">3 つの操作に個別のショートカット</sys:String>
   <sys:String x:Key="三角">三角形</sys:String>

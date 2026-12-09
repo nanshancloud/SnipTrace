@@ -77,6 +77,38 @@ public static class LanguageManager
         Changed?.Invoke();
     }
 
+    /// <summary>
+    /// 取文案并填充占位符。译文里的格式串写坏（例如残留 XAML 转义、占位符被翻没）时
+    /// 依次回退到英文模板与键名，绝不让 FormatException 冒到 UI 线程上把程序打崩。
+    /// </summary>
+    public static string Format(string key, params object?[] args)
+    {
+        if (string.IsNullOrEmpty(key)) return key;
+
+        if (TryFormat(T(key), args, out string formatted)) return formatted;
+
+        if (_fallback is not null && _fallback[key] is string english && TryFormat(english, args, out formatted))
+        {
+            return formatted;
+        }
+
+        return key;
+    }
+
+    private static bool TryFormat(string template, object?[] args, out string result)
+    {
+        try
+        {
+            result = string.Format(template, args);
+            return true;
+        }
+        catch (FormatException)
+        {
+            result = string.Empty;
+            return false;
+        }
+    }
+
     /// <summary>取当前语言的文案；缺项依次回退到英文、再回退到键名本身。</summary>
     public static string T(string key)
     {
