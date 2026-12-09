@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Threading;
+using SnipTrace.App.Infrastructure.Platform;
 
 namespace SnipTrace.App.Presentation.Views;
 
@@ -12,6 +13,7 @@ public partial class ToastWindow : Window
     public ToastWindow()
     {
         InitializeComponent();
+        WindowFrame.ApplyRounded(this, 10);
         _timer = new DispatcherTimer();
         _timer.Tick += (_, _) =>
         {

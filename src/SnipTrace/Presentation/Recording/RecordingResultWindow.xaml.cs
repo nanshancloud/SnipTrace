@@ -11,6 +11,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using SnipTrace.App.Infrastructure.Capture;
 using SnipTrace.App.Infrastructure.Encoding;
+using SnipTrace.App.Infrastructure.Platform;
 using SnipTrace.App.Presentation.Services;
 using SnipTrace.Domain;
 
@@ -42,6 +43,7 @@ public partial class RecordingResultWindow : Window
     public RecordingResultWindow(BitmapSource? preview, string path, RecordingKind kind, TimeSpan duration, long bytes)
     {
         InitializeComponent();
+        WindowFrame.ApplyRounded(this, 12);
         _path = path;
         _isVideo = kind != RecordingKind.Gif;
         _totalDuration = duration;

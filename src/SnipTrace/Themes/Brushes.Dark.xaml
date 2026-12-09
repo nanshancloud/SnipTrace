@@ -22,6 +22,8 @@
     <SolidColorBrush x:Key="OverlayMaskBrush" Color="#8C000000" />
     <!-- 浮动工具条 / 悬浮介绍 / 预览面板的半透明底，避免出现死黑块 -->
     <SolidColorBrush x:Key="ChromeBrush" Color="#F2161E28" />
+    <!-- 不透明版浮层底：给不用 AllowsTransparency 的浮窗用（分层窗口的 alpha 在非分层窗口里会压到黑色） -->
+    <SolidColorBrush x:Key="ChromeOpaqueBrush" Color="#161E28" />
     <SolidColorBrush x:Key="CanvasBrush" Color="#0F151D" />
     <SolidColorBrush x:Key="HairlineBrush" Color="#33FFFFFF" />
     <SolidColorBrush x:Key="WarnBrush" Color="#FFD166" />

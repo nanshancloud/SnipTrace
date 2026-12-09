@@ -2,9 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
-        ShowInTaskbar="False" Topmost="True" Background="Transparent" AllowsTransparency="True"
+        ShowInTaskbar="False" Topmost="True" Background="{DynamicResource ChromeOpaqueBrush}"
         WindowStartupLocation="Manual" Title="SnipTrace Record Setup">
-    <Border Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+    <!-- 胶囊造型靠 WindowFrame 的区域裁剪（半径 24）；非分层窗口才能保住硬件合成与清晰文字 -->
+    <Border Background="{DynamicResource ChromeOpaqueBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
             CornerRadius="24" Padding="14,8">
         <StackPanel Orientation="Horizontal">
             <TextBlock Text="{DynamicResource 选择格式}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"

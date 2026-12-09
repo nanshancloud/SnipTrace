@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -204,6 +205,7 @@ internal static class SelfTest
         }
 
         CheckWindowLayouts(root, Check);
+        CheckWindowFrame(Check);
         CheckSettingsLiveApply(Check);
         CheckAboutPage(ShotRoot, Check);
         CheckUpdateService(Check);
@@ -1295,6 +1297,59 @@ internal static class SelfTest
             check("关于页渲染", false, ex.Message);
         }
     }
+
+    /// <summary>
+    /// 浮窗圆角：这三个窗口已去掉 AllowsTransparency，圆角必须由窗口区域裁出来，
+    /// 否则会退化成直角（或露出黑色底）。GetWindowRgn 返回 COMPLEXREGION(3) 说明区域生效。
+    /// </summary>
+    private static void CheckWindowFrame(Action<string, bool, string?> check)
+    {
+        Window? window = null;
+        try
+        {
+            window = new ToastWindow();
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            window.ShowInTaskbar = false;
+            window.ShowActivated = false;
+            window.Left = -4000;
+            window.Top = -4000;
+            window.Show();
+            window.UpdateLayout();
+
+            IntPtr handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            IntPtr probe = CreateRectRgn(0, 0, 0, 0);
+            int regionType = GetWindowRgn(handle, probe);
+            DeleteObject(probe);
+
+            check("浮窗圆角区域", regionType == 3,
+                $"regionType={regionType} {window.ActualWidth:0}×{window.ActualHeight:0}");
+        }
+        catch (Exception ex)
+        {
+            check("浮窗圆角区域", false, ex.Message);
+        }
+        finally
+        {
+            try
+            {
+                window?.Close();
+            }
+            catch (Exception)
+            {
+                // 冒烟窗口关闭失败不影响断言。
+            }
+        }
+    }
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeleteObject(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowRgn(IntPtr hwnd, IntPtr region);
 
     /// <summary>UI 冒烟：离屏构建各浮动窗口并强制一次布局，覆盖 XAML 解析、样式引用与尺寸计算。</summary>
     private static void CheckWindowLayouts(string root, Action<string, bool, string?> check)

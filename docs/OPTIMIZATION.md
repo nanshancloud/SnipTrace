@@ -21,7 +21,7 @@
 | 导航 220/88 双档 | ✅ 已上线 | 删除顶部标签栏，`ShellLayout.NavNarrowWidth = 88`，极简档保留图标栏 + 悬浮提示 |
 | 首页动作优先 | ✅ 已上线 | 主卡跨两行占 1.7 份宽，GIF/录屏次级卡堆叠，快捷入口收进标题右侧，空态键帽引导 |
 | 打包瘦身 | ✅ 已上线 | 删除 `System.Windows.Forms.Design.dll`、框架卫星裁到 7 种、zip 用 `SmallestSize`、可选产出 `.7z` |
-| 分层窗口清理 | ⏸ 评估后不做 | 三处窗口都是圆角浮条（圆角 10/24），改 `WindowChrome` 会在 Win10 上退化为直角；收益仅数十毫秒合成时间，不值得牺牲视觉一致性 |
+| 分层窗口清理 | ✅ 已上线（2.0.1） | `ToastWindow` / `RecordSetupBar` / `RecordingResultWindow` 去掉 `AllowsTransparency`，圆角改由 `WindowFrame.ApplyRounded` 的 `SetWindowRgn` 裁剪（半径按 DPI 换算，造型与原来完全一致）；新增 `ChromeOpaqueBrush`；自检新增「浮窗圆角区域」断言 |
 | 剥离 WinForms | ⏳ 排期 2.1 | 托盘换 `Shell_NotifyIcon`、字体/颜色对话框自绘，可再省 ≈19 MB |
 | 编解码插件化 | ⏳ 排期 2.1 | `codecs/` + `IImageCodecProvider`，内置 provider 走 WIC |
 | 文本缩放 / 高对比度 | ⏳ 排期 2.1 | 需引入 `UISettings.TextScaleFactor`（WinRT），与 TFM 调整一起做 |
@@ -361,9 +361,17 @@ dotnet-counters monitor -n SnipTrace --counters System.Runtime[working-set,gc-he
 
 ### 6.9 分层窗口技术债
 
-> **实施决定（2.0.0）：本轮保留现状。** 三处待改窗口（`ToastWindow` 圆角 10、`RecordSetupBar` 圆角 24、`RecordingResultWindow`）都靠逐像素 alpha 做圆角浮条，改 `WindowChrome` 后在 Windows 10 上会退化成直角；省下的只是几十毫秒合成时间，不值得牺牲视觉一致性。若后续 Win11 成为唯一目标平台，可改用 `DWM_WINDOW_CORNER_PREFERENCE` 后重做。
+> **实施结果（2.0.1）：已清理 3 处。** `ToastWindow`、`RecordSetupBar`、`RecordingResultWindow` 去掉 `AllowsTransparency`，
+> 圆角改由 `WindowFrame.ApplyRounded(window, radius)` 用 `SetWindowRgn` 裁剪窗口区域达成：
+> 半径按「DIP × 显示器缩放」换算成物理像素，与 Border 的 `CornerRadius` 完全一致，
+> 不会出现「系统圆角 + 自绘圆角」两条弧叠在一起的接缝；尺寸与 DPI 变化时自动重算。
+>
+> 取舍：区域裁剪的边缘没有抗锯齿，圆角处存在 1 px 阶梯（半径 10/12 基本不可见，胶囊的 24 略明显），
+> 换来的是这三个浮窗脱离 `UpdateLayeredWindow` 软件合成、文字恢复 ClearType、界面走硬件合成。
+> 不用 `DWMWA_WINDOW_CORNER_PREFERENCE` 的原因：DWM 只给系统标准圆角（约 8 物理像素），
+> 高 DPI 下与 DIP 半径对不上，反而会切掉自绘边框的圆角段。
 
-保留 `AllowsTransparency` 的仅限：放大镜（`SelectionMagnifierWindow`）、选区工具条（`SelectionToolbarWindow`）、悬浮介绍、录入提示（`SelectionHintWindow`）——这些必须逐像素透明。
+保留 `AllowsTransparency` 的仅限：放大镜（`SelectionMagnifierWindow`）、选区工具条（`SelectionToolbarWindow`）、悬浮介绍、录入提示（`SelectionHintWindow`）——这些必须逐像素透明（工具条与放大镜要与屏幕像素逐点对齐，不能裁边）。
 
 改造为 `WindowChrome` + `DwmExtendFrameIntoClientArea`（或纯 `WindowStyle=None` + 不透明底 + DWM 阴影）：
 

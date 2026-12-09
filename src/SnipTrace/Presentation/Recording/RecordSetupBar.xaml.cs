@@ -20,6 +20,7 @@ public partial class RecordSetupBar : Window
     public RecordSetupBar(RecordingKind kind)
     {
         InitializeComponent();
+        WindowFrame.ApplyRounded(this, 24);
         if (kind == RecordingKind.Gif) GifRadio.IsChecked = true;
         SourceInitialized += (_, _) => WindowPlacement.ApplyToolWindowStyle(this);
         Closed += (_, _) => _completion.TrySetResult(null);
