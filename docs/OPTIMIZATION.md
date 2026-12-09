@@ -81,8 +81,9 @@
 
 | 指标 | 现状 | 目标 | 验证方式 |
 |---|---|---|---|
-| 自包含 zip | 75.6 MB | ≤ 55 MB | `tools/package.ps1` 输出表 |
-| 自包含文件数 | 482 | ≤ 400 | 同上 |
+| 自包含 zip | 75.6 MB | 68.7 MB（2.0.0 实测，−9%）；≤55 MB 还需 LZMA + 剥离 WinForms | `tools/package.ps1` 输出表 |
+| 自包含文件数 | 482 | 379（已达成 ≤400） | 同上 |
+| 自包含解压体积 | 178 MB | 164.6 MB | `dist/publish/win-x64-selfcontained` |
 | 框架依赖包默认化 | 自包含为主推 | 框架依赖为默认，自包含标「离线版」 | 发布说明 |
 | 冷启动到托盘可用 | 未测 | < 1.2 s（框架依赖） | `dotnet-counters` + 手动计时 |
 | 常驻内存（空闲） | 未测 | < 120 MB working set | `dotnet-counters monitor` |
