@@ -37,6 +37,8 @@ public partial class HomeView : UserControl
     {
         bool unified = settings.HotkeyMode == HotkeyModes.Unified;
         ScreenshotKeyText.Text = settings.CaptureHotkey;
+        // 空态引导里的键帽跟随用户自定义的截图快捷键。
+        EmptyKeyText.Text = settings.CaptureHotkey;
         GifKeyBadge.Visibility = unified ? Visibility.Collapsed : Visibility.Visible;
         VideoKeyBadge.Visibility = unified ? Visibility.Collapsed : Visibility.Visible;
         GifKeyText.Text = settings.GifHotkey;
@@ -52,16 +54,10 @@ public partial class HomeView : UserControl
         UpdateRecentHint();
     }
 
-    /// <summary>按内容区尺寸调整：模式卡列数、标题区高度档位、最近记录位置。</summary>
+    /// <summary>按内容区尺寸调整：模式卡布局、标题区高度档位、最近记录位置。</summary>
     public void ApplyLayout(bool compactCards, ShellHeightTier heightTier, bool wideRecent)
     {
-        CardGrid.Columns = compactCards ? 1 : 3;
-        CardGrid.Rows = 0;
-
-        var margin = compactCards ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 12, 0);
-        ScreenshotCard.Margin = margin;
-        GifCard.Margin = margin;
-        VideoCard.Margin = new Thickness(0);
+        ApplyCardLayout(compactCards);
 
         // 高度档位：≥760 完整，600–759 压缩标题区，<600 再隐藏副标题并折叠最近记录。
         SubtitleText.Visibility = heightTier == ShellHeightTier.Minimal ? Visibility.Collapsed : Visibility.Visible;
@@ -94,6 +90,54 @@ public partial class HomeView : UserControl
                 RecentList.ItemsPanel = CreateWrapPanel();
             }
         }
+    }
+
+    /// <summary>
+    /// 模式卡排布：常规为「主卡跨两行 + 右侧两层次级卡」，窄屏改为单列（主卡 → GIF → 录屏）。
+    /// </summary>
+    private void ApplyCardLayout(bool compact)
+    {
+        if (compact)
+        {
+            PrimaryColumn.Width = new GridLength(1, GridUnitType.Star);
+            SecondaryColumn.Width = new GridLength(0);
+            CardRow1.Height = GridLength.Auto;
+            CardRow2.Height = GridLength.Auto;
+            CardRow3.Height = GridLength.Auto;
+
+            Grid.SetRow(ScreenshotCard, 0);
+            Grid.SetRowSpan(ScreenshotCard, 1);
+            Grid.SetColumn(ScreenshotCard, 0);
+            ScreenshotCard.Margin = new Thickness(0, 0, 0, 12);
+
+            Grid.SetRow(GifCard, 1);
+            Grid.SetColumn(GifCard, 0);
+            GifCard.Margin = new Thickness(0, 0, 0, 12);
+
+            Grid.SetRow(VideoCard, 2);
+            Grid.SetColumn(VideoCard, 0);
+            VideoCard.Margin = new Thickness(0);
+            return;
+        }
+
+        PrimaryColumn.Width = new GridLength(1.7, GridUnitType.Star);
+        SecondaryColumn.Width = new GridLength(1, GridUnitType.Star);
+        CardRow1.Height = GridLength.Auto;
+        CardRow2.Height = GridLength.Auto;
+        CardRow3.Height = new GridLength(0);
+
+        Grid.SetRow(ScreenshotCard, 0);
+        Grid.SetRowSpan(ScreenshotCard, 2);
+        Grid.SetColumn(ScreenshotCard, 0);
+        ScreenshotCard.Margin = new Thickness(0, 0, 12, 0);
+
+        Grid.SetRow(GifCard, 0);
+        Grid.SetColumn(GifCard, 1);
+        GifCard.Margin = new Thickness(0, 0, 0, 12);
+
+        Grid.SetRow(VideoCard, 1);
+        Grid.SetColumn(VideoCard, 1);
+        VideoCard.Margin = new Thickness(0);
     }
 
     private static ItemsPanelTemplate CreateVerticalPanel()

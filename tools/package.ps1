@@ -57,6 +57,15 @@ foreach ($variant in $variants) {
         -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o $publishDir -v:q --nologo
     if ($LASTEXITCODE -ne 0) { throw "发布失败：$($variant.Key)" }
 
+    # 发布瘦身（两处都与业务代码无关，删掉不影响功能）：
+    # 1. 框架自带语言卫星只保留产品支持的 7 种，其余目录整包删除；
+    # 2. System.Windows.Forms.Design.dll 是设计期程序集，运行期永不加载。
+    $keepCultures = @('ja', 'ko', 'fr', 'es', 'it', 'zh-Hans', 'zh-Hant')
+    Get-ChildItem $publishDir -Directory |
+        Where-Object { $_.Name -match '^[a-z]{2}(-[A-Za-z]+)?$' -and $keepCultures -notcontains $_.Name } |
+        Remove-Item -Recurse -Force
+    Remove-Item (Join-Path $publishDir 'System.Windows.Forms.Design.dll') -Force -ErrorAction SilentlyContinue
+
     $baseName = "SnipTrace-$version-$Runtime-$($variant.Key)"
 
     # 压缩包：包内顶层目录固定为 SnipTrace，解压即得可直接运行的程序目录
@@ -67,8 +76,23 @@ foreach ($variant in $variants) {
 
     $zipPath = Join-Path $OutputDir "$baseName.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    # SmallestSize 比 Optimal 多花几秒，托管的 WPF 程序集能再省 5%~10%
     [System.IO.Compression.ZipFile]::CreateFromDirectory(
-        $stageRoot, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+        $stageRoot, $zipPath, [System.IO.Compression.CompressionLevel]::SmallestSize, $false)
+
+    # 装了 7-Zip 时额外产出一个 LZMA 压缩包：自包含版通常还能再小 20% 左右
+    $sevenZip = Get-Command 7z -ErrorAction SilentlyContinue
+    $sevenZipPath = $null
+    if ($sevenZip) {
+        $sevenZipPath = Join-Path $OutputDir "$baseName.7z"
+        if (Test-Path $sevenZipPath) { Remove-Item $sevenZipPath -Force }
+        & $sevenZip.Source a -t7z -mx=9 $sevenZipPath (Join-Path $stageRoot 'SnipTrace\*') | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "7z 压缩失败，跳过 $baseName.7z" -ForegroundColor Yellow
+            $sevenZipPath = $null
+        }
+    }
+
     Remove-Item $stageRoot -Recurse -Force
 
     # 安装包：WiX 直接把发布目录收集进 Program Files\SnipTrace
@@ -88,6 +112,15 @@ foreach ($variant in $variants) {
         文件   = Split-Path -Leaf $zipPath
         说明   = $variant.Label
         大小MB = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
+    }
+
+    if ($sevenZipPath) {
+        $results += [pscustomobject]@{
+            类型   = '7z 压缩包'
+            文件   = Split-Path -Leaf $sevenZipPath
+            说明   = "$($variant.Label)（LZMA）"
+            大小MB = [math]::Round((Get-Item $sevenZipPath).Length / 1MB, 1)
+        }
     }
     $results += [pscustomobject]@{
         类型   = '安装包'

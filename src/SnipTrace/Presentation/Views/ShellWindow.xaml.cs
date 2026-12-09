@@ -28,7 +28,7 @@ public partial class ShellWindow : Window
         ("about", "关于", "◎")
     };
 
-    private readonly List<(RadioButton Button, TextBlock Label)> _navButtons = new();
+    private readonly List<(RadioButton Button, TextBlock Label, string LabelKey)> _navButtons = new();
     private readonly List<(string LabelKey, TextBlock Label)> _navLabels = new();
     private HomeView? _home;
     private ModeView? _gifPage;
@@ -123,15 +123,16 @@ public partial class ShellWindow : Window
     private void OnLanguageChanged()
     {
         foreach (var (key, label) in _navLabels) label.Text = L.T(key);
+        // 收起为图标栏后，标签只剩悬浮提示，语言切换时也要跟着换。
+        foreach (var (button, _, labelKey) in _navButtons) button.ToolTip = L.T(labelKey);
         UpdateStatusBar();
         _settingsPage?.LoadFrom(Services.Settings);
         _home?.RefreshHotkeys(Services.Settings);
     }
 
-    /// <summary>标题栏状态与底部状态栏的托盘状态保持同步。</summary>
+    /// <summary>底部状态栏的托盘状态（标题栏不再重复显示）。</summary>
     public void SetTrayState(string text)
     {
-        TrayStateText.Text = text;
         TrayHintText.Text = L.T("托盘：") + text;
     }
 
@@ -148,21 +149,11 @@ public partial class ShellWindow : Window
                 Content = BuildNavContent(label, glyph, out var labelBlock)
             };
             button.Checked += NavItem_Checked;
+            button.ToolTip = label;
+            ToolTipService.SetInitialShowDelay(button, 320);
             NavList.Children.Add(button);
-            _navButtons.Add((button, labelBlock));
+            _navButtons.Add((button, labelBlock, labelKey));
             _navLabels.Add((labelKey, labelBlock));
-
-            var topButton = new RadioButton
-            {
-                Style = (Style)FindResource("NavItem"),
-                GroupName = "topnav",
-                Tag = key,
-                Margin = new Thickness(0, 0, 4, 0),
-                Content = BuildNavContent(label, glyph, out var topLabelBlock)
-            };
-            topButton.Checked += NavItem_Checked;
-            TopNavList.Children.Add(topButton);
-            _navLabels.Add((labelKey, topLabelBlock));
         }
     }
 
@@ -202,7 +193,7 @@ public partial class ShellWindow : Window
 
     private void SyncNavSelection(string key)
     {
-        foreach (var button in NavList.Children.OfType<RadioButton>().Concat(TopNavList.Children.OfType<RadioButton>()))
+        foreach (var button in NavList.Children.OfType<RadioButton>())
         {
             if (button.Tag as string == key && button.IsChecked != true) button.IsChecked = true;
         }
@@ -236,6 +227,8 @@ public partial class ShellWindow : Window
         home.GifRequested += () => _ = Services.Capture.CaptureAsync(CaptureIntent.Gif);
         home.VideoRequested += () => _ = Services.Capture.CaptureAsync(CaptureIntent.Video);
         home.RecentActivated += OpenRecentItem;
+        // 首页按需创建，创建时补一次快捷键徽标，避免自定义热键要等设置页刷新才生效。
+        home.RefreshHotkeys(Services.Settings);
         return home;
     }
 
@@ -335,15 +328,15 @@ public partial class ShellWindow : Window
         if (!IsLoaded && ActualWidth <= 0) return;
 
         ShellLayoutMetrics metrics = ShellLayout.Resolve(ActualWidth, ActualHeight);
-        bool minimal = metrics.Mode == ShellLayoutMode.Minimal;
+
+        // 两档导航：≥1040 展开 220 DIP；更窄一律收成 88 DIP 图标栏（不再切顶部标签栏）。
+        bool wideNav = metrics.Mode is ShellLayoutMode.Expanded or ShellLayoutMode.Standard;
 
         NavColumn.Width = new GridLength(metrics.NavWidth);
-        NavBorder.Visibility = minimal ? Visibility.Collapsed : Visibility.Visible;
-        TopNavBar.Visibility = minimal ? Visibility.Visible : Visibility.Collapsed;
+        NavBorder.Visibility = Visibility.Visible;
 
-        bool wideNav = metrics.Mode is ShellLayoutMode.Expanded or ShellLayoutMode.Standard;
-        NavList.Margin = wideNav ? new Thickness(10, 12, 10, 12) : new Thickness(6, 12, 6, 12);
-        foreach (var (button, label) in _navButtons)
+        NavList.Margin = wideNav ? new Thickness(10, 12, 10, 12) : new Thickness(8, 12, 8, 12);
+        foreach (var (button, label, _) in _navButtons)
         {
             label.Visibility = wideNav ? Visibility.Visible : Visibility.Collapsed;
             // 只留图标时居中，避免固定的 18 px 字形贴边或被裁切。
@@ -353,7 +346,7 @@ public partial class ShellWindow : Window
             }
         }
 
-        PageHost.Margin = minimal ? new Thickness(16, 18, 16, 12) : new Thickness(24, 22, 24, 16);
+        PageHost.Margin = wideNav ? new Thickness(24, 22, 24, 16) : new Thickness(16, 18, 16, 12);
 
         _home?.ApplyLayout(
             ShellLayout.UsesSingleColumn(metrics.Mode),

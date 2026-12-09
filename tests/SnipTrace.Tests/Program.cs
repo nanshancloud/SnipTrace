@@ -345,8 +345,9 @@ internal static class Program
             && compact.NavWidth == ShellLayout.NavNarrowWidth && ShellLayout.UsesSingleColumn(compact.Mode), compact.ToString());
 
         var minimal = ShellLayout.Resolve(859, 560);
-        Check("极简档无左侧导航", minimal.Mode == ShellLayoutMode.Minimal
-            && minimal.NavWidth == 0 && minimal.ContentWidth == 859, minimal.ToString());
+        Check("极简档保留图标栏", minimal.Mode == ShellLayoutMode.Minimal
+            && minimal.NavWidth == ShellLayout.NavNarrowWidth
+            && minimal.ContentWidth == 859 - ShellLayout.NavNarrowWidth, minimal.ToString());
         Check("极简档折叠最近记录", minimal.HeightTier == ShellHeightTier.Minimal
             && !ShellLayout.UsesRecentSidebar(minimal.Mode, minimal.HeightTier));
 

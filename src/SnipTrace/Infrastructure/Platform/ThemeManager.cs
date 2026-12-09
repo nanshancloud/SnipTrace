@@ -20,13 +20,18 @@ public static class ThemeManager
                     : "pack://application:,,,/Themes/Brushes.Dark.xaml")
         };
 
-        // 画刷字典固定在第一个位置，供 StaticResource 引用按旧顺序解析。
-        if (dictionaries.Count == 0)
+        // 按来源定位画刷字典：Themes/Tokens.xaml 也必须保留在合并列表里，
+        // 不能再假设画刷固定是第 0 个（改为按 URI 匹配，找不到再插到最前）。
+        for (int i = 0; i < dictionaries.Count; i++)
         {
-            dictionaries.Insert(0, brushes);
-            return;
+            string source = dictionaries[i].Source?.OriginalString ?? string.Empty;
+            if (source.Contains("/Themes/Brushes.", StringComparison.OrdinalIgnoreCase))
+            {
+                dictionaries[i] = brushes;
+                return;
+            }
         }
 
-        dictionaries[0] = brushes;
+        dictionaries.Insert(0, brushes);
     }
 }

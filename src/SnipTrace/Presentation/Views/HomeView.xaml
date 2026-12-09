@@ -6,8 +6,9 @@
 
             <StackPanel x:Name="RecentPanel" DockPanel.Dock="Bottom" Margin="0,24,0,0">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                    <TextBlock Text="{DynamicResource 最近捕获}" FontSize="15" FontWeight="SemiBold" />
-                    <TextBlock x:Name="RecentHint" Text="{DynamicResource 点击缩略图打开文件}" Style="{StaticResource CaptionText}" Margin="12,4,0,0" />
+                    <TextBlock Text="{DynamicResource 最近捕获}" Style="{StaticResource Type.Subtitle}" />
+                    <TextBlock x:Name="RecentHint" Text="{DynamicResource 点击缩略图打开文件}" Style="{StaticResource Type.Caption}"
+                               Margin="12,4,0,0" />
                 </StackPanel>
                 <ItemsControl x:Name="RecentList">
                     <ItemsControl.ItemsPanel>
@@ -25,48 +26,102 @@
                                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
                                     </Border>
                                     <TextBlock Text="{Binding Title}" Margin="2,8,2,0" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" Margin="2,2,2,0"
+                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Type.Caption}" Margin="2,2,2,0"
                                                TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock x:Name="EmptyRecent" Text="{DynamicResource 还没有捕获记录，按 F1 开始第一次截图。}" Style="{StaticResource CaptionText}" />
+
+                <!-- 空态：一句话说明 + 三步键帽引导，替代纯文字占位 -->
+                <Border x:Name="EmptyRecent" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="16,14"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource 还没有捕获记录，按 F1 开始第一次截图。}" Style="{StaticResource Type.Body}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Border Style="{StaticResource KeyCap}">
+                                <TextBlock x:Name="EmptyKeyText" Text="F1" Style="{StaticResource KeyCapText}" />
+                            </Border>
+                            <TextBlock Text="{DynamicResource 截图}" Style="{StaticResource Type.Caption}" Margin="8,0,0,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="→" Style="{StaticResource Type.Caption}" Margin="8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource 标注}" Style="{StaticResource Type.Caption}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="→" Style="{StaticResource Type.Caption}" Margin="8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource 复制}" Style="{StaticResource Type.Caption}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <StackPanel x:Name="MainPanel">
-                <StackPanel x:Name="HeaderPanel" Margin="0,0,0,20">
-                    <TextBlock x:Name="TitleText" Text="{DynamicResource 捕捉，标注，讲清楚}" FontSize="26" FontWeight="SemiBold" />
-                    <TextBlock x:Name="SubtitleText" Text="{DynamicResource 区域截图、GIF 动图与高清录屏，一次完成}"
-                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" />
-                </StackPanel>
+                <Grid x:Name="HeaderPanel" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <UniformGrid x:Name="CardGrid" Columns="3">
-                    <Button x:Name="ScreenshotCard" Style="{StaticResource CardButton}" Margin="0,0,12,0" Click="ScreenshotCard_Click"
+                    <StackPanel>
+                        <TextBlock x:Name="TitleText" Style="{StaticResource Type.Display}"
+                                   Text="{DynamicResource 捕捉，标注，讲清楚}" />
+                        <TextBlock x:Name="SubtitleText" Style="{StaticResource Type.Secondary}" Margin="0,8,0,0"
+                                   Text="{DynamicResource 区域截图、GIF 动图与高清录屏，一次完成}" />
+                    </StackPanel>
+
+                    <!-- 快捷入口从独立行收进标题右侧，减少一行视觉噪音 -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="16,0,0,0">
+                        <Button x:Name="FullScreenButton" Style="{StaticResource GhostButton}"
+                                Content="{DynamicResource 当前显示器全屏}" Click="FullScreenButton_Click" />
+                        <Button x:Name="AllScreensButton" Style="{StaticResource GhostButton}"
+                                Content="{DynamicResource 所有显示器全屏}" Click="AllScreensButton_Click" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!--
+                  动作优先：区域截图是主 CTA（占 1.7 份宽、跨两行），GIF 与录屏作为次级入口堆在右侧。
+                  窄屏由 ApplyLayout 改成单列（主卡 → GIF → 录屏），不再用 UniformGrid 的等分三列。
+                -->
+                <Grid x:Name="CardGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="PrimaryColumn" Width="1.7*" />
+                        <ColumnDefinition x:Name="SecondaryColumn" Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition x:Name="CardRow1" Height="Auto" />
+                        <RowDefinition x:Name="CardRow2" Height="Auto" />
+                        <RowDefinition x:Name="CardRow3" Height="0" />
+                    </Grid.RowDefinitions>
+
+                    <Button x:Name="ScreenshotCard" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Margin="0,0,12,0"
+                            Style="{StaticResource CardButton}" Click="ScreenshotCard_Click" MinHeight="220"
                             ToolTip="{DynamicResource 唤起全屏冻结覆盖层，开始框选截图}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="✂" FontSize="16" Foreground="{DynamicResource AccentBrush}"
+                                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}"
+                                        VerticalAlignment="Top">
+                                    <TextBlock Text="✂" FontSize="18" Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="{DynamicResource 区域截图}" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0"
-                                           VerticalAlignment="Center" />
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource 区域截图}" Style="{StaticResource Type.Subtitle}" />
+                                    <TextBlock Text="{DynamicResource 冻结桌面后框选，支持跨显示器连续选区、比例锁定与像素级放大镜。}"
+                                               Style="{StaticResource Type.Secondary}" Margin="0,6,0,0" />
+                                </StackPanel>
                             </StackPanel>
-                            <Border x:Name="ScreenshotKeyBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6"
-                                    Padding="8,3" HorizontalAlignment="Left" Margin="0,12,0,10">
-                                <TextBlock x:Name="ScreenshotKeyText" Text="F1" Foreground="{DynamicResource AccentBrush}"
-                                           FontSize="12" />
+
+                            <Border x:Name="ScreenshotKeyBadge" Style="{StaticResource KeyCap}" HorizontalAlignment="Left" Margin="0,18,0,0">
+                                <TextBlock x:Name="ScreenshotKeyText" Text="F1" Style="{StaticResource KeyCapText}" />
                             </Border>
-                            <TextBlock Text="{DynamicResource 冻结桌面后框选，支持跨显示器连续选区、比例锁定与像素级放大镜。}"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
-                            <TextBlock Text="{DynamicResource 开始截图 →}" Foreground="{DynamicResource AccentBrush}" Margin="0,16,0,0" FontSize="12" />
+
+                            <TextBlock Text="{DynamicResource 开始截图 →}" Foreground="{DynamicResource AccentBrush}"
+                                       FontWeight="SemiBold" Margin="0,18,0,0" />
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="GifCard" Style="{StaticResource CardButton}" Margin="0,0,12,0" Click="GifCard_Click"
+                    <Button x:Name="GifCard" Grid.Row="0" Grid.Column="1" Margin="0,0,0,12"
+                            Style="{StaticResource CardButton}" Click="GifCard_Click" MinHeight="104"
                             ToolTip="{DynamicResource 选区录制循环 GIF 动图}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
@@ -75,21 +130,19 @@
                                     <TextBlock Text="GIF" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="{DynamicResource GIF 录制}" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0"
+                                <TextBlock Text="{DynamicResource GIF 录制}" Style="{StaticResource Type.Subtitle}" Margin="10,0,0,0"
                                            VerticalAlignment="Center" />
                             </StackPanel>
-                            <Border x:Name="GifKeyBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6"
-                                    Padding="8,3" HorizontalAlignment="Left" Margin="0,12,0,10">
-                                <TextBlock x:Name="GifKeyText" Text="Ctrl+Shift+G" Foreground="{DynamicResource AccentBrush}"
-                                           FontSize="12" />
+                            <Border x:Name="GifKeyBadge" Style="{StaticResource KeyCap}" HorizontalAlignment="Left" Margin="0,10,0,0">
+                                <TextBlock x:Name="GifKeyText" Text="Ctrl+Shift+G" Style="{StaticResource KeyCapText}" />
                             </Border>
                             <TextBlock Text="{DynamicResource 选区录制循环动图，帧率与最大边长可调，边编码边写盘。}"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
-                            <TextBlock Text="{DynamicResource 录制 GIF →}" Foreground="{DynamicResource AccentBrush}" Margin="0,16,0,0" FontSize="12" />
+                                       Style="{StaticResource Type.Caption}" Margin="0,8,0,0" />
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="VideoCard" Style="{StaticResource CardButton}" Click="VideoCard_Click"
+                    <Button x:Name="VideoCard" Grid.Row="1" Grid.Column="1"
+                            Style="{StaticResource CardButton}" Click="VideoCard_Click" MinHeight="104"
                             ToolTip="{DynamicResource 选区录制 H.264 MP4 视频}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
@@ -98,28 +151,17 @@
                                     <TextBlock Text="●" FontSize="14" Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="{DynamicResource 屏幕录制}" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0"
+                                <TextBlock Text="{DynamicResource 屏幕录制}" Style="{StaticResource Type.Subtitle}" Margin="10,0,0,0"
                                            VerticalAlignment="Center" />
                             </StackPanel>
-                            <Border x:Name="VideoKeyBadge" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6"
-                                    Padding="8,3" HorizontalAlignment="Left" Margin="0,12,0,10">
-                                <TextBlock x:Name="VideoKeyText" Text="Ctrl+Shift+R" Foreground="{DynamicResource AccentBrush}"
-                                           FontSize="12" />
+                            <Border x:Name="VideoKeyBadge" Style="{StaticResource KeyCap}" HorizontalAlignment="Left" Margin="0,10,0,0">
+                                <TextBlock x:Name="VideoKeyText" Text="Ctrl+Shift+R" Style="{StaticResource KeyCapText}" />
                             </Border>
                             <TextBlock Text="{DynamicResource 单显示器选区录制 H.264 MP4，暂停不计入成片，失败不留半成品。}"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
-                            <TextBlock Text="{DynamicResource 开始录屏 →}" Foreground="{DynamicResource AccentBrush}" Margin="0,16,0,0" FontSize="12" />
+                                       Style="{StaticResource Type.Caption}" Margin="0,8,0,0" />
                         </StackPanel>
                     </Button>
-                </UniformGrid>
-
-                <StackPanel x:Name="QuickActionsPanel" Orientation="Horizontal" Margin="0,14,0,0">
-                    <TextBlock Text="{DynamicResource 快捷入口}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <Button x:Name="FullScreenButton" Style="{StaticResource GhostButton}" Content="{DynamicResource 当前显示器全屏}"
-                            Click="FullScreenButton_Click" />
-                    <Button x:Name="AllScreensButton" Style="{StaticResource GhostButton}" Content="{DynamicResource 所有显示器全屏}"
-                            Click="AllScreensButton_Click" Margin="6,0,0,0" />
-                </StackPanel>
+                </Grid>
             </StackPanel>
         </DockPanel>
     </ScrollViewer>

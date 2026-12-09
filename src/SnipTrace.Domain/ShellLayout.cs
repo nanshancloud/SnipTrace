@@ -48,8 +48,8 @@ public static class ShellLayout
 
     public const double NavWideWidth = 220;
 
-    /// <summary>紧凑档只留图标的导航宽度，需容纳 18 px 字形与内边距。</summary>
-    public const double NavNarrowWidth = 76;
+    /// <summary>收起态图标栏宽度：18 px 字形 + 左右内边距 + 悬停块留白。</summary>
+    public const double NavNarrowWidth = 88;
 
     public const double FullHeightThreshold = 760;
     public const double CompactHeightThreshold = 600;
@@ -68,8 +68,7 @@ public static class ShellLayout
     public static double ResolveNavWidth(ShellLayoutMode mode) => mode switch
     {
         ShellLayoutMode.Expanded or ShellLayoutMode.Standard => NavWideWidth,
-        ShellLayoutMode.Compact => NavNarrowWidth,
-        _ => 0
+        _ => NavNarrowWidth
     };
 
     public static ShellHeightTier ResolveHeightTier(double contentHeight)

@@ -210,6 +210,7 @@ internal static class SelfTest
         CheckTrayOptions(Check);
         CheckTrayLocalization(Check);
         CheckAllLanguages(Check);
+        CheckLanguageParity(Check);
         CheckEditorInteractions(Check);
         CheckEditorPanelSync(Check);
         CheckEditorUndoRedo(Check);
@@ -1169,6 +1170,52 @@ internal static class SelfTest
         finally
         {
             LanguageManager.Apply(LanguageModes.SimplifiedChinese);
+        }
+    }
+
+    /// <summary>八种语言的键集合必须与英文完全一致：缺项会让界面回落到英文或中文原文。</summary>
+    private static void CheckLanguageParity(Action<string, bool, string?> check)
+    {
+        try
+        {
+            static HashSet<string> KeysOf(string code)
+            {
+                var dictionary = new ResourceDictionary
+                {
+                    Source = new Uri($"pack://application:,,,/Localization/Lang.{code}.xaml")
+                };
+
+                var keys = new HashSet<string>(StringComparer.Ordinal);
+                foreach (object key in dictionary.Keys) keys.Add(key?.ToString() ?? string.Empty);
+                return keys;
+            }
+
+            HashSet<string> reference = KeysOf(LanguageModes.English);
+            var problems = new List<string>();
+
+            foreach (string code in new[]
+            {
+                LanguageModes.SimplifiedChinese,
+                LanguageModes.TraditionalChinese,
+                LanguageModes.Japanese,
+                LanguageModes.Korean,
+                LanguageModes.French,
+                LanguageModes.Spanish,
+                LanguageModes.Italian
+            })
+            {
+                HashSet<string> keys = KeysOf(code);
+                int lack = reference.Count(key => !keys.Contains(key));
+                int extra = keys.Count(key => !reference.Contains(key));
+                if (lack > 0 || extra > 0) problems.Add($"{code} 缺{lack}/多{extra}");
+            }
+
+            check("八种语言键值齐平", problems.Count == 0,
+                problems.Count == 0 ? $"共 {reference.Count} 键" : string.Join("；", problems));
+        }
+        catch (Exception ex)
+        {
+            check("八种语言键值齐平", false, ex.Message);
         }
     }
 

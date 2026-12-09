@@ -391,4 +391,7 @@
   <sys:String x:Key="高清">高画質</sys:String>
   <sys:String x:Key="高质量抖动（渐变更平滑，体积略增）">高品質ディザリング（グラデーションがより滑らかになりますが、サイズはやや増えます）</sys:String>
   <sys:String x:Key="鼠标高亮（演示模式）">マウスハイライト（プレゼンテーションモード）</sys:String>
+  <sys:String x:Key="语言">言語</sys:String>
+  <sys:String x:Key="版本">バージョン</sys:String>
+  <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · 録画中</sys:String>
 </ResourceDictionary>

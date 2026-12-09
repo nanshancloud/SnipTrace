@@ -27,6 +27,9 @@ public static class LanguageManager
 
     public static event Action? Changed;
 
+    /// <summary>英文回退字典：缺失译文时不再回落到中文键名。</summary>
+    private static ResourceDictionary? _fallback;
+
     public static void Apply(string language)
     {
         string code = LanguageModes.Normalize(language);
@@ -51,6 +54,12 @@ public static class LanguageManager
             Source = new Uri($"pack://application:,,,/Localization/Lang.{code}.xaml")
         };
 
+        // 回退字典只建一次：语言切换后仍可用它补齐缺失译文。
+        _fallback ??= new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Localization/Lang.en-US.xaml")
+        };
+
         int index = -1;
         for (int i = 0; i < dictionaries.Count; i++)
         {
@@ -68,10 +77,12 @@ public static class LanguageManager
         Changed?.Invoke();
     }
 
-    /// <summary>取当前语言的文案；未翻译的键回退为中文原文。</summary>
+    /// <summary>取当前语言的文案；缺项依次回退到英文、再回退到键名本身。</summary>
     public static string T(string key)
     {
         if (string.IsNullOrEmpty(key)) return key;
-        return Application.Current?.TryFindResource(key) is string value ? value : key;
+        if (Application.Current?.TryFindResource(key) is string value && value.Length > 0) return value;
+        if (_fallback is not null && _fallback[key] is string english && english.Length > 0) return english;
+        return key;
     }
 }

@@ -391,4 +391,7 @@
   <sys:String x:Key="高清">HD</sys:String>
   <sys:String x:Key="高质量抖动（渐变更平滑，体积略增）">Dithering di alta qualità (sfumature più fluide, dimensioni leggermente maggiori)</sys:String>
   <sys:String x:Key="鼠标高亮（演示模式）">Evidenziazione mouse (modalità presentazione)</sys:String>
+  <sys:String x:Key="语言">Lingua</sys:String>
+  <sys:String x:Key="版本">Versione</sys:String>
+  <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · Registrazione in corso</sys:String>
 </ResourceDictionary>

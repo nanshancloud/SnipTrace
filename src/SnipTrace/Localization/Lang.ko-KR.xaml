@@ -391,4 +391,7 @@
   <sys:String x:Key="高清">고화질</sys:String>
   <sys:String x:Key="高质量抖动（渐变更平滑，体积略增）">고품질 디더링 (그라데이션이 더 부드러워지고 파일 크기가 약간 증가)</sys:String>
   <sys:String x:Key="鼠标高亮（演示模式）">마우스 강조 (발표 모드)</sys:String>
+  <sys:String x:Key="语言">언어</sys:String>
+  <sys:String x:Key="版本">버전</sys:String>
+  <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · 녹화 중</sys:String>
 </ResourceDictionary>
