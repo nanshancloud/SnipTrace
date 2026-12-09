@@ -51,25 +51,50 @@
 
             <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="0,0,1,0">
-                <StackPanel x:Name="ToolPanel" Margin="4,8">
-                    <ToggleButton x:Name="SelectToolButton" Style="{StaticResource ToolButton}" Content="{DynamicResource 选择}" Tag="Select"
-                                  IsChecked="True" Click="Tool_Click" ToolTip="{DynamicResource 选择 / 移动 / 缩放 (V)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 矩形}" Tag="Rectangle" Click="Tool_Click" ToolTip="{DynamicResource 矩形 (R)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 椭圆}" Tag="Ellipse" Click="Tool_Click" ToolTip="{DynamicResource 椭圆 (E)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 箭头}" Tag="Arrow" Click="Tool_Click" ToolTip="{DynamicResource 箭头 (A)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 画笔}" Tag="Pen" Click="Tool_Click" ToolTip="{DynamicResource 画笔 (P)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 高亮}" Tag="Highlight" Click="Tool_Click" ToolTip="{DynamicResource 高亮笔 (H)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 马赛克}" Tag="Mosaic" Click="Tool_Click"
-                                  ToolTip="{DynamicResource 马赛克笔刷 (M)：沿拖动轨迹打码，右侧「线宽」控制块大小}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 文本}" Tag="Text" Click="Tool_Click" ToolTip="{DynamicResource 文本 (T)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 序号}" Tag="Number" Click="Tool_Click" ToolTip="{DynamicResource 序号标签 (N)}" />
-                    <ToggleButton Style="{StaticResource ToolButton}" Content="{DynamicResource 橡皮}" Tag="Eraser" Click="Tool_Click"
-                                  ToolTip="{DynamicResource 橡皮：擦除画笔 / 高亮 / 马赛克笔迹（X）；文本、箭头、序号、图形不参与}" />
+                <!-- 图标式工具条（参考 Snipaste）：只留图形，功能名与快捷键放 ToolTip -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="ToolPanel" Margin="0,6">
+                    <ToggleButton x:Name="SelectToolButton" Style="{StaticResource ToolButton}" Tag="Select"
+                                  IsChecked="True" Click="Tool_Click" ToolTip="{DynamicResource 选择 / 移动 / 缩放 (V)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolSelect}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Rectangle" Click="Tool_Click" ToolTip="{DynamicResource 矩形 (R)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolRectangle}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Ellipse" Click="Tool_Click" ToolTip="{DynamicResource 椭圆 (E)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolEllipse}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Arrow" Click="Tool_Click" ToolTip="{DynamicResource 箭头 (A)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolArrow}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Pen" Click="Tool_Click" ToolTip="{DynamicResource 画笔 (P)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolPen}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Highlight" Click="Tool_Click" ToolTip="{DynamicResource 高亮笔 (H)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolHighlight}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Mosaic" Click="Tool_Click"
+                                  ToolTip="{DynamicResource 马赛克笔刷 (M)：沿拖动轨迹打码，右侧「线宽」控制块大小}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolMosaic}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Text" Click="Tool_Click" ToolTip="{DynamicResource 文本 (T)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolText}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Number" Click="Tool_Click" ToolTip="{DynamicResource 序号标签 (N)}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolNumber}" />
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource ToolButton}" Tag="Eraser" Click="Tool_Click"
+                                  ToolTip="{DynamicResource 橡皮：擦除画笔 / 高亮 / 马赛克笔迹（X）；文本、箭头、序号、图形不参与}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolEraser}" />
+                    </ToggleButton>
                     <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="8,10" />
-                    <ToggleButton x:Name="FitButton" Style="{StaticResource ToolButton}" Content="{DynamicResource 适应}" Click="Fit_Click" ToolTip="{DynamicResource 适应窗口}" />
+                    <ToggleButton x:Name="FitButton" Style="{StaticResource ToolButton}" Click="Fit_Click" ToolTip="{DynamicResource 适应窗口}">
+                        <Path Style="{StaticResource EditorToolIcon}" Data="{StaticResource Icon.ToolFit}" />
+                    </ToggleButton>
                     <ToggleButton x:Name="PropertiesToggle" Style="{StaticResource ToolButton}" Content="{DynamicResource 属性}" Visibility="Collapsed"
                                   Click="PropertiesToggle_Click" ToolTip="{DynamicResource 属性面板}" />
-                </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
 
             <Grid Grid.Column="1" Background="{DynamicResource CanvasBrush}" ClipToBounds="True">
