@@ -71,6 +71,12 @@
                 <Button x:Name="ConvertButton" Content="转 GIF" Style="{StaticResource SecondaryButton}"
                         Click="ConvertToGif_Click" Margin="0,0,8,6"
                         ToolTip="把当前 MP4 转成 GIF 动图（使用设置的 GIF 帧率与最大边长）" />
+                <Button x:Name="OptimizeGifButton" Content="{DynamicResource 优化为微信 GIF}" Style="{StaticResource SecondaryButton}"
+                        Click="OptimizeGif_Click" Margin="0,0,8,6"
+                        ToolTip="{DynamicResource 用 FFmpeg 做调色板优化，按 640 / 480 / 320 逐档压到微信友好的体积}" />
+                <Button x:Name="OptimizeVideoButton" Content="{DynamicResource 优化 MP4}" Style="{StaticResource SecondaryButton}"
+                        Click="OptimizeVideo_Click" Margin="0,0,8,6" Visibility="Collapsed"
+                        ToolTip="{DynamicResource 先尝试无损重封装（+faststart），体积不变大时再改为 H.264 CRF 20 重编码}" />
                 <Button Content="{DynamicResource 打开文件}" Style="{StaticResource PrimaryButton}" Click="Open_Click" Margin="0,0,8,6"
                         ToolTip="{DynamicResource 用系统默认程序打开录制文件}" />
                 <Button Content="{DynamicResource 打开文件夹}" Style="{StaticResource SecondaryButton}" Click="Folder_Click" Margin="0,0,8,6"

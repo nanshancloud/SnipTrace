@@ -5,6 +5,8 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -215,6 +217,8 @@ internal static class SelfTest
         CheckAllLanguages(Check);
         CheckLanguageParity(Check);
         CheckFormatStrings(Check);
+        CheckFfmpegOptimizers(Check);
+        CheckFfmpegPipeline(root, Check);
         CheckEditorInteractions(Check);
         CheckEditorPanelSync(Check);
         CheckEditorUndoRedo(Check);
@@ -1227,6 +1231,174 @@ internal static class SelfTest
     /// 每条译文里的格式串都必须能被 string.Format 解析，并且不能丢掉键里的占位符。
     /// 写坏一处（例如值里残留 XAML 转义「{}」）就会在状态栏抛 FormatException 把程序打崩。
     /// </summary>
+    /// <summary>
+    /// FFmpeg 后处理的参数拼装与降档梯度：不依赖本机装有 ffmpeg，离线即可断言。
+    /// 真机行为（体积、微信实机效果）仍需手动验证。
+    /// </summary>
+    private static void CheckFfmpegOptimizers(Action<string, bool, string?> check)
+    {
+        try
+        {
+            string gif = string.Join(' ', FfmpegGifOptimizer.BuildArguments("in.mp4", "out.gif", 640, 256, 10));
+            bool palette = gif.Contains("palettegen", StringComparison.Ordinal)
+                           && gif.Contains("paletteuse", StringComparison.Ordinal)
+                           && gif.Contains("fps=10", StringComparison.Ordinal)
+                           && gif.Contains("min(640,iw)", StringComparison.Ordinal)
+                           && gif.Contains("-loop 0", StringComparison.Ordinal);
+            check("FFmpeg GIF 走调色板量化并限宽", palette, gif);
+
+            var ladder = FfmpegGifOptimizer.Ladder;
+            bool descending = ladder.Length >= 3;
+            for (int index = 1; index < ladder.Length; index++)
+            {
+                if (ladder[index].MaxWidth > ladder[index - 1].MaxWidth) descending = false;
+                if (ladder[index].MaxColors > ladder[index - 1].MaxColors) descending = false;
+            }
+
+            check("FFmpeg GIF 降档梯度单调", descending,
+                string.Join(" → ", ladder.Select(step => $"{step.MaxWidth}px/{step.MaxColors}色/{step.Fps}fps")));
+
+            string remux = string.Join(' ', FfmpegVideoOptimizer.BuildRemuxArguments("in.mp4", "out.mp4"));
+            string encode = string.Join(' ', FfmpegVideoOptimizer.BuildReencodeArguments("in.mp4", "out.mp4"));
+            bool video = remux.Contains("-c copy", StringComparison.Ordinal)
+                         && remux.Contains("+faststart", StringComparison.Ordinal)
+                         && encode.Contains("libx264", StringComparison.Ordinal)
+                         && encode.Contains("-crf 20", StringComparison.Ordinal)
+                         && encode.Contains("yuv420p", StringComparison.Ordinal);
+            check("FFmpeg MP4 先重封装再重编码", video, remux);
+
+            string missing = Path.Combine(Path.GetTempPath(), "snipTrace-no-such-" + Guid.NewGuid().ToString("N"), "ffmpeg.exe");
+            string? resolved = FfmpegRunner.Resolve(missing);
+            check("FFmpeg 无效路径不生效", !string.Equals(resolved, missing, StringComparison.OrdinalIgnoreCase),
+                resolved ?? "未找到（本机没装 ffmpeg）");
+        }
+        catch (Exception ex)
+        {
+            check("FFmpeg 后处理参数", false, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// FFmpeg 真实链路：本机装了 ffmpeg 才跑（用 lavfi testsrc2 造源片），验证参数、进度解析、
+    /// 临时文件与原子替换能跑通；没装时静默跳过，不影响自检结论。
+    /// </summary>
+    private static void CheckFfmpegPipeline(string root, Action<string, bool, string?> check)
+    {
+        string? ffmpeg = FfmpegRunner.Resolve(null);
+        if (ffmpeg is null) return;
+
+        try
+        {
+            var report = Task.Run(() => RunFfmpegPipelineAsync(ffmpeg, root)).GetAwaiter().GetResult();
+            check("FFmpeg GIF 优化实测", report.GifOk, report.GifDetail);
+            check("FFmpeg GIF 超限降档", report.LadderOk, report.LadderDetail);
+            check("FFmpeg MP4 优化实测", report.VideoOk, report.VideoDetail);
+            check("FFmpeg 进度解析", report.ProgressOk, report.ProgressDetail);
+            check("FFmpeg 错误输入报错", report.Rejected, report.RejectedDetail);
+        }
+        catch (Exception ex)
+        {
+            check("FFmpeg 优化链路", false, ex.Message);
+        }
+    }
+
+    private sealed record FfmpegPipelineReport(
+        bool GifOk, string GifDetail,
+        bool LadderOk, string LadderDetail,
+        bool VideoOk, string VideoDetail,
+        bool ProgressOk, string ProgressDetail,
+        bool Rejected, string RejectedDetail);
+
+    private static async Task<FfmpegPipelineReport> RunFfmpegPipelineAsync(string ffmpeg, string root)
+    {
+        string work = Path.Combine(root, "ffmpeg-e2e");
+        try
+        {
+            if (Directory.Exists(work)) Directory.Delete(work, true);
+        }
+        catch (Exception)
+        {
+        }
+
+        Directory.CreateDirectory(work);
+
+        string source = Path.Combine(work, "source.mp4");
+        string gifPath = Path.Combine(work, "out.gif");
+        string videoPath = Path.Combine(work, "out.mp4");
+        TimeSpan duration = TimeSpan.FromSeconds(3);
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        try
+        {
+            await FfmpegRunner.RunAsync(ffmpeg, new[]
+            {
+                "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=3",
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-pix_fmt", "yuv420p",
+                source
+            }, duration, null, timeout.Token);
+
+            int maxPercent = 0;
+            var gif = await FfmpegGifOptimizer.OptimizeAsync(ffmpeg, source, gifPath, 3 * 1024 * 1024, duration, work,
+                percent =>
+                {
+                    if (percent > maxPercent) maxPercent = percent;
+                }, timeout.Token);
+
+            // 极小的目标体积逼它跑完整条降档梯度：进度百分比重置的次数就是降档次数。
+            int restarts = 0;
+            int previousPercent = -1;
+            var retry = await FfmpegGifOptimizer.OptimizeAsync(ffmpeg, source, Path.Combine(work, "out-small.gif"),
+                150 * 1024, duration, work,
+                percent =>
+                {
+                    if (percent < previousPercent) restarts++;
+                    previousPercent = percent;
+                }, timeout.Token);
+
+            var video = await FfmpegVideoOptimizer.OptimizeAsync(ffmpeg, source, videoPath, duration, work, null, timeout.Token);
+
+            bool rejected = false;
+            string rejectedDetail = "未抛异常";
+            try
+            {
+                await FfmpegRunner.RunAsync(
+                    ffmpeg,
+                    new[] { "-i", Path.Combine(work, "missing.mp4"), Path.Combine(work, "never.mp4") },
+                    TimeSpan.Zero,
+                    null,
+                    timeout.Token);
+            }
+            catch (InvalidOperationException ex)
+            {
+                rejected = true;
+                rejectedDetail = ex.Message.Length > 90 ? ex.Message[..90] : ex.Message;
+            }
+
+            long sourceBytes = new FileInfo(source).Length;
+            return new FfmpegPipelineReport(
+                gif.Bytes > 0 && gif.Bytes <= 3 * 1024 * 1024 && !gif.OverLimit,
+                $"{sourceBytes / 1024} KB → {gif.Bytes / 1024} KB（目标 ≤ 3072 KB）",
+                retry.Bytes > 0 && retry.Bytes < gif.Bytes && (retry.Bytes <= 150 * 1024 || retry.OverLimit),
+                $"上限 150 KB → {retry.Bytes / 1024} KB（超限={retry.OverLimit}），比常规档 {gif.Bytes / 1024} KB 更小，进度重置 {restarts} 次",
+                video.Bytes > 1000 && File.Exists(videoPath),
+                $"{sourceBytes / 1024} KB → {video.Bytes / 1024} KB{(video.Reencoded ? "（已重编码）" : "（重封装）")}",
+                maxPercent > 0,
+                $"进度回调最大 {maxPercent}%",
+                rejected,
+                rejectedDetail);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(work, true);
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
     private static void CheckFormatStrings(Action<string, bool, string?> check)
     {
         var problems = new List<string>();

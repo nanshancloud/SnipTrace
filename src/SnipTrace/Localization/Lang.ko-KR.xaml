@@ -394,4 +394,33 @@
   <sys:String x:Key="语言">언어</sys:String>
   <sys:String x:Key="版本">버전</sys:String>
   <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · 녹화 중</sys:String>
+
+  <!-- 녹화 후처리: 외부 FFmpeg로 GIF / MP4 최적화 -->
+  <sys:String x:Key="录制后处理（FFmpeg）">녹화 후처리(FFmpeg)</sys:String>
+  <sys:String x:Key="用外部 FFmpeg 把录制结果压成微信友好的 GIF / MP4；采集链路不依赖它，只影响录制后的优化按钮。">외부 FFmpeg로 녹화 결과를 위챗용 GIF / MP4로 압축합니다. 캡처 경로는 이에 의존하지 않으며 녹화 후 최적화 버튼에만 영향을 줍니다.</sys:String>
+  <sys:String x:Key="FFmpeg 路径">FFmpeg 경로</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe；留空则从程序目录与 PATH 查找">ffmpeg.exe를 선택하세요. 비워 두면 앱 폴더와 PATH에서 찾습니다</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe">ffmpeg.exe 선택</sys:String>
+  <sys:String x:Key="可执行文件 (*.exe)|*.exe">실행 파일 (*.exe)|*.exe</sys:String>
+  <sys:String x:Key="微信 GIF 体积上限 (MB)">위챗 GIF 용량 상한 (MB)</sys:String>
+  <sys:String x:Key="超出上限时按 640 / 480 / 320 梯度降档重跑，不截断动画">상한을 넘으면 640 / 480 / 320으로 단계적으로 낮춰 다시 실행합니다(애니메이션은 자르지 않음)</sys:String>
+  <sys:String x:Key="未检测到 ffmpeg，请选择 ffmpeg.exe（也可把 ffmpeg 加入 PATH）。">ffmpeg를 찾지 못했습니다. 아래에서 ffmpeg.exe를 선택하거나 PATH에 ffmpeg를 추가하세요.</sys:String>
+  <sys:String x:Key="已检测到：">감지됨: </sys:String>
+  <sys:String x:Key="优化为微信 GIF">위챗용 GIF로 최적화</sys:String>
+  <sys:String x:Key="优化 MP4">MP4 최적화</sys:String>
+  <sys:String x:Key="用 FFmpeg 做调色板优化，按 640 / 480 / 320 逐档压到微信友好的体积">FFmpeg 팔레트 최적화로 640 / 480 / 320 단계까지 낮춰 위챗용 용량으로 맞춥니다</sys:String>
+  <sys:String x:Key="先尝试无损重封装（+faststart），体积不变大时再改为 H.264 CRF 20 重编码">먼저 무손실 리먹스(+faststart)를 시도하고, 용량이 줄지 않을 때만 H.264 CRF 20으로 다시 인코딩합니다</sys:String>
+  <sys:String x:Key="未找到 FFmpeg">FFmpeg를 찾을 수 없음</sys:String>
+  <sys:String x:Key="请在设置 · 录制后处理里选择 ffmpeg.exe，或把 ffmpeg 加入 PATH。">설정 · 녹화 후처리에서 ffmpeg.exe를 선택하거나 ffmpeg를 PATH에 추가하세요.</sys:String>
+  <sys:String x:Key="正在优化 GIF… {0}%">GIF 최적화 중… {0}%</sys:String>
+  <sys:String x:Key="正在优化 MP4… {0}%">MP4 최적화 중… {0}%</sys:String>
+  <sys:String x:Key="已优化：">최적화됨: </sys:String>
+  <sys:String x:Key="已优化 GIF">GIF 최적화 완료</sys:String>
+  <sys:String x:Key="已优化 MP4">MP4 최적화 완료</sys:String>
+  <sys:String x:Key="仍超出体积上限">여전히 용량 상한 초과</sys:String>
+  <sys:String x:Key="优化失败：">최적화 실패: </sys:String>
+  <sys:String x:Key="FFmpeg 优化失败">FFmpeg 최적화 실패</sys:String>
+  <sys:String x:Key="FFmpeg 执行失败">FFmpeg 실행 실패</sys:String>
+  <sys:String x:Key="无法启动 FFmpeg：">FFmpeg를 시작할 수 없습니다: </sys:String>
+  <sys:String x:Key="FFmpeg 没有产出文件。">FFmpeg가 파일을 만들지 않았습니다.</sys:String>
 </ResourceDictionary>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -49,6 +50,7 @@ public partial class RecordingResultWindow : Window
         _totalDuration = duration;
         TitleText.Text = _isVideo ? L.T("制作MP4") : L.T("制作GIF");
         ConvertButton.Visibility = _isVideo ? Visibility.Visible : Visibility.Collapsed;
+        OptimizeVideoButton.Visibility = _isVideo ? Visibility.Visible : Visibility.Collapsed;
 
         string sizeText = bytes >= 1024 * 1024 ? $"{bytes / 1024.0 / 1024.0:0.0} MB" : $"{bytes / 1024.0:0} KB";
         InfoText.Text = $"{Path.GetFileName(path)} · {sizeText} · {path}";
@@ -428,6 +430,107 @@ public partial class RecordingResultWindow : Window
             SetActionsEnabled(true);
         }
     }
+
+    /// <summary>优化为微信 GIF：FFmpeg 调色板量化 + 按体积梯度降档，不动原始录制文件。</summary>
+    private void OptimizeGif_Click(object sender, RoutedEventArgs e) => _ = RunFfmpegOptimizeAsync(wechatGif: true);
+
+    /// <summary>优化 MP4：先无损重封装（+faststart），体积不变大时再重编码。</summary>
+    private void OptimizeVideo_Click(object sender, RoutedEventArgs e) => _ = RunFfmpegOptimizeAsync(wechatGif: false);
+
+    /// <summary>
+    /// 外部 FFmpeg 后处理入口。采集链路不受影响：找不到 ffmpeg 时只提示去设置里指定路径。
+    /// </summary>
+    private async Task RunFfmpegOptimizeAsync(bool wechatGif)
+    {
+        if (_converting) return;
+
+        var services = AppServices.Current;
+        if (services is null) return;
+
+        string? ffmpeg = FfmpegRunner.Resolve(services.Settings.FfmpegPath);
+        if (ffmpeg is null)
+        {
+            InfoText.Text = L.T("未找到 FFmpeg");
+            services.Toasts.Warn(L.T("未找到 FFmpeg"),
+                L.T("请在设置 · 录制后处理里选择 ffmpeg.exe，或把 ffmpeg 加入 PATH。"));
+            return;
+        }
+
+        string directory = Path.GetDirectoryName(_path) ?? services.ScreenshotDirectory;
+        string baseName = Path.GetFileNameWithoutExtension(_path);
+        string target = OutputNaming.UniquePath(directory, baseName + (wechatGif ? "-wechat" : "-optimized"),
+            wechatGif ? ".gif" : ".mp4");
+
+        string template = wechatGif ? L.T("正在优化 GIF… {0}%") : L.T("正在优化 MP4… {0}%");
+        TimeSpan duration = _totalDuration;
+
+        _converting = true;
+        _conversionCancellation = new CancellationTokenSource();
+        SetActionsEnabled(false);
+        VideoPreview.Pause();
+        _isPlaying = false;
+        SetPlayPauseGlyph("\uE768");
+        InfoText.Text = L.Format(template, 0);
+
+        try
+        {
+            int lastPercent = -1;
+            void Report(int percent)
+            {
+                if (percent < 0) return;
+                if (Interlocked.Exchange(ref lastPercent, percent) == percent) return;
+                Dispatcher.BeginInvoke(() => InfoText.Text = L.Format(template, percent));
+            }
+
+            CancellationToken token = _conversionCancellation.Token;
+            var result = wechatGif
+                ? await FfmpegGifOptimizer.OptimizeAsync(ffmpeg, _path, target, services.Settings.GifOptimizeMaxBytes,
+                    duration, services.Paths.TempDirectory, Report, token)
+                : await FfmpegVideoOptimizer.OptimizeAsync(ffmpeg, _path, target,
+                    duration, services.Paths.TempDirectory, Report, token);
+
+            string fileName = Path.GetFileName(result.OutputPath);
+            string sizeText = FormatSize(result.Bytes);
+            InfoText.Text = L.T("已优化：") + $"{fileName} · {sizeText}";
+            services.Toasts.Info(wechatGif ? L.T("已优化 GIF") : L.T("已优化 MP4"), $"{fileName} · {sizeText}");
+            if (result.OverLimit) services.Toasts.Warn(L.T("仍超出体积上限"), sizeText);
+
+            if (wechatGif)
+            {
+                try
+                {
+                    using var thumbnail = ImageUtil.ToBitmap(new BitmapImage(new Uri(result.OutputPath))
+                    {
+                        CacheOption = BitmapCacheOption.OnLoad
+                    });
+                    services.Recent.Add(result.OutputPath, RecentItemKind.Gif, 0, 0, 0, thumbnail);
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            InfoText.Text = L.T("已取消转换");
+        }
+        catch (Exception ex)
+        {
+            InfoText.Text = L.T("优化失败：") + ex.Message;
+            services.Toasts.Warn(L.T("FFmpeg 优化失败"), ex.Message);
+        }
+        finally
+        {
+            _converting = false;
+            _conversionCancellation?.Dispose();
+            _conversionCancellation = null;
+            SetActionsEnabled(true);
+        }
+    }
+
+    private static string FormatSize(long bytes) => bytes >= 1024 * 1024
+        ? $"{bytes / 1024.0 / 1024.0:0.0} MB"
+        : $"{bytes / 1024.0:0} KB";
 
     private void SetActionsEnabled(bool enabled)
     {

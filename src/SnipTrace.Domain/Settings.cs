@@ -530,6 +530,14 @@ public sealed class AppSettings
 
     public VideoOptions Video { get; set; } = new();
 
+    /// <summary>外部 FFmpeg 路径；留空时按程序目录 / PATH 自动查找。采集链路不依赖它，只用于录制后处理。</summary>
+    public string FfmpegPath { get; set; } = string.Empty;
+
+    /// <summary>微信友好 GIF 的体积上限（字节），超出时按 640/480/320 梯度降档重跑。</summary>
+    public int GifOptimizeMaxBytes { get; set; } = DefaultGifOptimizeMaxBytes;
+
+    public const int DefaultGifOptimizeMaxBytes = 4 * 1024 * 1024;
+
     public WindowLayout? MainWindow { get; set; }
 
     public static AppSettings CreateDefault() => new();
@@ -551,6 +559,8 @@ public sealed class AppSettings
         HotkeyMode = HotkeyModes.Normalize(HotkeyMode);
         TrayIconMode = TrayIconModes.Normalize(TrayIconMode);
         TextFontFamily = string.IsNullOrWhiteSpace(TextFontFamily) ? DefaultTextFontFamily : TextFontFamily.Trim();
+        FfmpegPath = (FfmpegPath ?? string.Empty).Trim().Trim('"');
+        GifOptimizeMaxBytes = Math.Clamp(GifOptimizeMaxBytes, 512 * 1024, 20 * 1024 * 1024);
 
         CaptureHotkey = NormalizeHotkey(CaptureHotkey, DefaultCaptureHotkey);
         GifHotkey = NormalizeHotkey(GifHotkey, DefaultGifHotkey);

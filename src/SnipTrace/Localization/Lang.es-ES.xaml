@@ -394,4 +394,33 @@
   <sys:String x:Key="语言">Idioma</sys:String>
   <sys:String x:Key="版本">Versión</sys:String>
   <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · Grabando</sys:String>
+
+  <!-- Posprocesado de grabaciones: FFmpeg externo para GIF / MP4 -->
+  <sys:String x:Key="录制后处理（FFmpeg）">Posprocesado de grabaciones (FFmpeg)</sys:String>
+  <sys:String x:Key="用外部 FFmpeg 把录制结果压成微信友好的 GIF / MP4；采集链路不依赖它，只影响录制后的优化按钮。">Usa un FFmpeg externo para reducir las grabaciones a GIF / MP4 compatibles con WeChat. La captura no depende de él: solo afecta a los botones de optimización posteriores.</sys:String>
+  <sys:String x:Key="FFmpeg 路径">Ruta de FFmpeg</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe；留空则从程序目录与 PATH 查找">Elige ffmpeg.exe; déjalo vacío para buscar en la carpeta de la app y en PATH</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe">Elegir ffmpeg.exe</sys:String>
+  <sys:String x:Key="可执行文件 (*.exe)|*.exe">Ejecutables (*.exe)|*.exe</sys:String>
+  <sys:String x:Key="微信 GIF 体积上限 (MB)">Tamaño máximo del GIF de WeChat (MB)</sys:String>
+  <sys:String x:Key="超出上限时按 640 / 480 / 320 梯度降档重跑，不截断动画">Si se supera, reintenta en 640 / 480 / 320 en lugar de recortar la animación</sys:String>
+  <sys:String x:Key="未检测到 ffmpeg，请选择 ffmpeg.exe（也可把 ffmpeg 加入 PATH）。">No se detectó ffmpeg. Elige ffmpeg.exe abajo o añade ffmpeg al PATH.</sys:String>
+  <sys:String x:Key="已检测到：">Detectado: </sys:String>
+  <sys:String x:Key="优化为微信 GIF">Optimizar como GIF de WeChat</sys:String>
+  <sys:String x:Key="优化 MP4">Optimizar MP4</sys:String>
+  <sys:String x:Key="用 FFmpeg 做调色板优化，按 640 / 480 / 320 逐档压到微信友好的体积">Optimización de paleta con FFmpeg, bajando 640 / 480 / 320 hasta un tamaño apto para WeChat</sys:String>
+  <sys:String x:Key="先尝试无损重封装（+faststart），体积不变大时再改为 H.264 CRF 20 重编码">Primero intenta un remux sin pérdidas (+faststart); recodifica con H.264 CRF 20 solo si no reduce el tamaño</sys:String>
+  <sys:String x:Key="未找到 FFmpeg">No se encontró FFmpeg</sys:String>
+  <sys:String x:Key="请在设置 · 录制后处理里选择 ffmpeg.exe，或把 ffmpeg 加入 PATH。">Elige ffmpeg.exe en Ajustes · Posprocesado o añade ffmpeg al PATH.</sys:String>
+  <sys:String x:Key="正在优化 GIF… {0}%">Optimizando GIF… {0} %</sys:String>
+  <sys:String x:Key="正在优化 MP4… {0}%">Optimizando MP4… {0} %</sys:String>
+  <sys:String x:Key="已优化：">Optimizado: </sys:String>
+  <sys:String x:Key="已优化 GIF">GIF optimizado</sys:String>
+  <sys:String x:Key="已优化 MP4">MP4 optimizado</sys:String>
+  <sys:String x:Key="仍超出体积上限">Sigue superando el límite</sys:String>
+  <sys:String x:Key="优化失败：">Error al optimizar: </sys:String>
+  <sys:String x:Key="FFmpeg 优化失败">Error de optimización con FFmpeg</sys:String>
+  <sys:String x:Key="FFmpeg 执行失败">Error al ejecutar FFmpeg</sys:String>
+  <sys:String x:Key="无法启动 FFmpeg：">No se pudo iniciar FFmpeg: </sys:String>
+  <sys:String x:Key="FFmpeg 没有产出文件。">FFmpeg no generó ningún archivo.</sys:String>
 </ResourceDictionary>

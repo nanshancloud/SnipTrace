@@ -394,4 +394,33 @@
   <sys:String x:Key="仅描边锥形箭头">仅描边锥形箭头</sys:String>
   <sys:String x:Key="{}{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成">{0} 唤起选区 · 选后在工具条选择 GIF / 录屏 / 完成</sys:String>
   <sys:String x:Key="{}{0} 截图 · {1} GIF · {2} 录屏">{0} 截图 · {1} GIF · {2} 录屏</sys:String>
+
+  <!-- 录制后处理：外部 FFmpeg 优化 GIF / MP4 -->
+  <sys:String x:Key="录制后处理（FFmpeg）">录制后处理（FFmpeg）</sys:String>
+  <sys:String x:Key="用外部 FFmpeg 把录制结果压成微信友好的 GIF / MP4；采集链路不依赖它，只影响录制后的优化按钮。">用外部 FFmpeg 把录制结果压成微信友好的 GIF / MP4；采集链路不依赖它，只影响录制后的优化按钮。</sys:String>
+  <sys:String x:Key="FFmpeg 路径">FFmpeg 路径</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe；留空则从程序目录与 PATH 查找">选择 ffmpeg.exe；留空则从程序目录与 PATH 查找</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe">选择 ffmpeg.exe</sys:String>
+  <sys:String x:Key="可执行文件 (*.exe)|*.exe">可执行文件 (*.exe)|*.exe</sys:String>
+  <sys:String x:Key="微信 GIF 体积上限 (MB)">微信 GIF 体积上限 (MB)</sys:String>
+  <sys:String x:Key="超出上限时按 640 / 480 / 320 梯度降档重跑，不截断动画">超出上限时按 640 / 480 / 320 梯度降档重跑，不截断动画</sys:String>
+  <sys:String x:Key="未检测到 ffmpeg，请选择 ffmpeg.exe（也可把 ffmpeg 加入 PATH）。">未检测到 ffmpeg，请选择 ffmpeg.exe（也可把 ffmpeg 加入 PATH）。</sys:String>
+  <sys:String x:Key="已检测到：">已检测到：</sys:String>
+  <sys:String x:Key="优化为微信 GIF">优化为微信 GIF</sys:String>
+  <sys:String x:Key="优化 MP4">优化 MP4</sys:String>
+  <sys:String x:Key="用 FFmpeg 做调色板优化，按 640 / 480 / 320 逐档压到微信友好的体积">用 FFmpeg 做调色板优化，按 640 / 480 / 320 逐档压到微信友好的体积</sys:String>
+  <sys:String x:Key="先尝试无损重封装（+faststart），体积不变大时再改为 H.264 CRF 20 重编码">先尝试无损重封装（+faststart），体积不变大时再改为 H.264 CRF 20 重编码</sys:String>
+  <sys:String x:Key="未找到 FFmpeg">未找到 FFmpeg</sys:String>
+  <sys:String x:Key="请在设置 · 录制后处理里选择 ffmpeg.exe，或把 ffmpeg 加入 PATH。">请在设置 · 录制后处理里选择 ffmpeg.exe，或把 ffmpeg 加入 PATH。</sys:String>
+  <sys:String x:Key="正在优化 GIF… {0}%">正在优化 GIF… {0}%</sys:String>
+  <sys:String x:Key="正在优化 MP4… {0}%">正在优化 MP4… {0}%</sys:String>
+  <sys:String x:Key="已优化：">已优化：</sys:String>
+  <sys:String x:Key="已优化 GIF">已优化 GIF</sys:String>
+  <sys:String x:Key="已优化 MP4">已优化 MP4</sys:String>
+  <sys:String x:Key="仍超出体积上限">仍超出体积上限</sys:String>
+  <sys:String x:Key="优化失败：">优化失败：</sys:String>
+  <sys:String x:Key="FFmpeg 优化失败">FFmpeg 优化失败</sys:String>
+  <sys:String x:Key="FFmpeg 执行失败">FFmpeg 执行失败</sys:String>
+  <sys:String x:Key="无法启动 FFmpeg：">无法启动 FFmpeg：</sys:String>
+  <sys:String x:Key="FFmpeg 没有产出文件。">FFmpeg 没有产出文件。</sys:String>
 </ResourceDictionary>

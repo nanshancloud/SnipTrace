@@ -1,11 +1,13 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using SnipTrace.App.Infrastructure.Encoding;
 using SnipTrace.App.Infrastructure.Platform;
 using SnipTrace.App.Infrastructure.Storage;
 using SnipTrace.App.Presentation.Selection;
@@ -67,6 +69,8 @@ public partial class SettingsView : UserControl
             SetText(HighlightColorBox, settings.Highlight.Color);
             SetText(HighlightSizeBox, settings.Highlight.Diameter.ToString(CultureInfo.InvariantCulture));
             SetText(HighlightOpacityBox, settings.Highlight.OpacityPercent.ToString(CultureInfo.InvariantCulture));
+            SetText(FfmpegPathBox, settings.FfmpegPath);
+            SetText(GifMaxBytesBox, (settings.GifOptimizeMaxBytes / 1024.0 / 1024.0).ToString("0.#", CultureInfo.InvariantCulture));
 
             CursorInCaptureCheck.IsChecked = settings.IncludeCursorInCapture;
             CopyAfterCaptureCheck.IsChecked = settings.CopyAfterCapture;
@@ -96,6 +100,7 @@ public partial class SettingsView : UserControl
 
             RefreshHighlightSwatch();
             RefreshTextFontSample();
+            RefreshFfmpegStatus();
             RefreshHotkeyModeUi();
             BuildToolbarPreview();
         }
@@ -360,12 +365,13 @@ public partial class SettingsView : UserControl
 
     private void HookEvents()
     {
-        foreach (var box in new[] { ScreenshotDirBox, VideoDirBox, TextFontBox, HighlightColorBox, HighlightSizeBox, HighlightOpacityBox })
+        foreach (var box in new[] { ScreenshotDirBox, VideoDirBox, TextFontBox, HighlightColorBox, HighlightSizeBox, HighlightOpacityBox, FfmpegPathBox, GifMaxBytesBox })
         {
             box.TextChanged += (_, _) =>
             {
                 if (_loading) return;
                 if (box == HighlightColorBox) RefreshHighlightSwatch();
+                if (box == FfmpegPathBox) RefreshFfmpegStatus();
                 Queue();
             };
         }
@@ -436,6 +442,13 @@ public partial class SettingsView : UserControl
         if (!int.TryParse(HighlightSizeBox.Text.Trim(), out int highlightDiameter)) highlightDiameter = 48;
         if (!int.TryParse(HighlightOpacityBox.Text.Trim(), out int highlightOpacity)) highlightOpacity = 35;
 
+        if (!double.TryParse(GifMaxBytesBox.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double gifMaxMb))
+        {
+            gifMaxMb = AppSettings.DefaultGifOptimizeMaxBytes / 1024.0 / 1024.0;
+        }
+
+        int gifMaxBytes = (int)Math.Clamp(gifMaxMb * 1024 * 1024, 512 * 1024, 20 * 1024 * 1024);
+
         var updated = new AppSettings
         {
             ScreenshotDirectory = ScreenshotDirBox.Text.Trim(),
@@ -470,6 +483,8 @@ public partial class SettingsView : UserControl
             SelectionToolbar = SelectionToolbarItems.Clone(_settings.SelectionToolbar),
             Gif = _settings.Gif,
             Video = _settings.Video,
+            FfmpegPath = FfmpegPathBox.Text.Trim(),
+            GifOptimizeMaxBytes = gifMaxBytes,
             MainWindow = _settings.MainWindow
         };
 
@@ -600,6 +615,37 @@ public partial class SettingsView : UserControl
 
     private void BrowseVideo_Click(object sender, RoutedEventArgs e) => Browse(VideoDirBox);
 
+    private void BrowseFfmpeg_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = L.T("选择 ffmpeg.exe"),
+            Filter = "ffmpeg.exe|ffmpeg.exe|" + L.T("可执行文件 (*.exe)|*.exe"),
+            CheckFileExists = true
+        };
+
+        string current = FfmpegPathBox.Text.Trim().Trim('"');
+        try
+        {
+            if (File.Exists(current)) dialog.InitialDirectory = Path.GetDirectoryName(current);
+        }
+        catch (Exception)
+        {
+            // 路径非法时用系统默认起始目录。
+        }
+
+        if (dialog.ShowDialog() == true) FfmpegPathBox.Text = dialog.FileName;
+    }
+
+    /// <summary>路径框下方显示探测结果：设置里的路径 → 程序目录 → PATH，和实际调用保持一致。</summary>
+    private void RefreshFfmpegStatus()
+    {
+        string? resolved = FfmpegRunner.Resolve(FfmpegPathBox.Text);
+        FfmpegStatusText.Text = resolved is null
+            ? L.T("未检测到 ffmpeg，请选择 ffmpeg.exe（也可把 ffmpeg 加入 PATH）。")
+            : L.T("已检测到：") + resolved;
+    }
+
     private void Browse(TextBox box)
     {
         var dialog = new OpenFolderDialog
@@ -651,6 +697,8 @@ public partial class SettingsView : UserControl
         target.SelectionToolbar = SelectionToolbarItems.Clone(source.SelectionToolbar);
         target.Gif = source.Gif;
         target.Video = source.Video;
+        target.FfmpegPath = source.FfmpegPath;
+        target.GifOptimizeMaxBytes = source.GifOptimizeMaxBytes;
         target.MainWindow = source.MainWindow;
     }
 }

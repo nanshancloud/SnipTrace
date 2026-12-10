@@ -394,4 +394,33 @@
   <sys:String x:Key="语言">言語</sys:String>
   <sys:String x:Key="版本">バージョン</sys:String>
   <sys:String x:Key="SnipTrace · 正在录制">SnipTrace · 録画中</sys:String>
+
+  <!-- 録画の後処理：外部 FFmpeg で GIF / MP4 を最適化 -->
+  <sys:String x:Key="录制后处理（FFmpeg）">録画の後処理（FFmpeg）</sys:String>
+  <sys:String x:Key="用外部 FFmpeg 把录制结果压成微信友好的 GIF / MP4；采集链路不依赖它，只影响录制后的优化按钮。">外部 FFmpeg で録画結果を WeChat 向けの GIF / MP4 に圧縮します。キャプチャ処理はこれに依存せず、録画後の最適化ボタンにのみ影響します。</sys:String>
+  <sys:String x:Key="FFmpeg 路径">FFmpeg のパス</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe；留空则从程序目录与 PATH 查找">ffmpeg.exe を選択。空欄ならアプリのフォルダと PATH から検索します</sys:String>
+  <sys:String x:Key="选择 ffmpeg.exe">ffmpeg.exe を選択</sys:String>
+  <sys:String x:Key="可执行文件 (*.exe)|*.exe">実行ファイル (*.exe)|*.exe</sys:String>
+  <sys:String x:Key="微信 GIF 体积上限 (MB)">WeChat GIF のサイズ上限 (MB)</sys:String>
+  <sys:String x:Key="超出上限时按 640 / 480 / 320 梯度降档重跑，不截断动画">上限を超えた場合は 640 / 480 / 320 と段階的に下げて再実行します（アニメーションは切り詰めません）</sys:String>
+  <sys:String x:Key="未检测到 ffmpeg，请选择 ffmpeg.exe（也可把 ffmpeg 加入 PATH）。">ffmpeg が見つかりません。下で ffmpeg.exe を選択するか、PATH に ffmpeg を追加してください。</sys:String>
+  <sys:String x:Key="已检测到：">検出しました：</sys:String>
+  <sys:String x:Key="优化为微信 GIF">WeChat 用 GIF に最適化</sys:String>
+  <sys:String x:Key="优化 MP4">MP4 を最適化</sys:String>
+  <sys:String x:Key="用 FFmpeg 做调色板优化，按 640 / 480 / 320 逐档压到微信友好的体积">FFmpeg のパレット最適化で 640 / 480 / 320 と段階的に下げ、WeChat 向けのサイズにします</sys:String>
+  <sys:String x:Key="先尝试无损重封装（+faststart），体积不变大时再改为 H.264 CRF 20 重编码">まず無劣化のリマックス（+faststart）を試し、小さくならない場合のみ H.264 CRF 20 で再エンコードします</sys:String>
+  <sys:String x:Key="未找到 FFmpeg">FFmpeg が見つかりません</sys:String>
+  <sys:String x:Key="请在设置 · 录制后处理里选择 ffmpeg.exe，或把 ffmpeg 加入 PATH。">設定 · 録画の後処理で ffmpeg.exe を選択するか、ffmpeg を PATH に追加してください。</sys:String>
+  <sys:String x:Key="正在优化 GIF… {0}%">GIF を最適化中… {0}%</sys:String>
+  <sys:String x:Key="正在优化 MP4… {0}%">MP4 を最適化中… {0}%</sys:String>
+  <sys:String x:Key="已优化：">最適化しました：</sys:String>
+  <sys:String x:Key="已优化 GIF">GIF を最適化しました</sys:String>
+  <sys:String x:Key="已优化 MP4">MP4 を最適化しました</sys:String>
+  <sys:String x:Key="仍超出体积上限">サイズ上限を超えています</sys:String>
+  <sys:String x:Key="优化失败：">最適化に失敗しました：</sys:String>
+  <sys:String x:Key="FFmpeg 优化失败">FFmpeg の最適化に失敗しました</sys:String>
+  <sys:String x:Key="FFmpeg 执行失败">FFmpeg の実行に失敗しました</sys:String>
+  <sys:String x:Key="无法启动 FFmpeg：">FFmpeg を起動できません：</sys:String>
+  <sys:String x:Key="FFmpeg 没有产出文件。">FFmpeg がファイルを出力しませんでした。</sys:String>
 </ResourceDictionary>
